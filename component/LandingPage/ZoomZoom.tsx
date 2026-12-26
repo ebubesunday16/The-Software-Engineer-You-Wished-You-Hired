@@ -426,7 +426,7 @@ const ZoomZoom = () => {
             onClick={() => router.push('#finally')}
             className='bg-pink rounded-full px-10 py-3 font-bold text-brand-black text-sm'
           >
-            Let's get your product live!
+            Let&apos;s get your product live!
           </button>
         </motion.div>
 

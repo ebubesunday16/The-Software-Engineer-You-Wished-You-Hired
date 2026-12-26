@@ -71,7 +71,7 @@ const Stack = () => {
                 color: useTransform(scrollYProgress, [0, 0.1111], ['#fdf9f0', '#141414'])
               }}
             >
-              <p className='font-bold text-xs sm:text-sm'>Here's a fun fact:</p>
+              <p className='font-bold text-xs sm:text-sm'>Here&apos;s a fun fact:</p>
               <p className='text-center text-sm sm:text-base'>We are skilled and use the sharpest weapon</p>
             </motion.div>
 
@@ -108,7 +108,7 @@ const Stack = () => {
               }}
             >
               <p className='text-center sm:text-left'>
-  I tailor my tech stack to each project's needs, with deep experience in React and Next.js for web, Node.js and NestJS for backend, PostgreSQL and Firebase/Firestore for databases, and React Native for mobile apps. I’m also proficient with cloud platforms like Google Cloud, building scalable APIs, and integrating real-time data solutions.
+  I tailor my tech stack to each project&apos;s needs, with deep experience in React and Next.js for web, Node.js and NestJS for backend, PostgreSQL and Firebase/Firestore for databases, and React Native for mobile apps. I’m also proficient with cloud platforms like Google Cloud, building scalable APIs, and integrating real-time data solutions.
 </p>
 <p className='text-center sm:text-left'>
   Beyond my core stack, I enjoy exploring Python and C++ for specialized tasks, experimenting with AI-powered tools, and quickly adapting to new technologies to meet project demands efficiently.
