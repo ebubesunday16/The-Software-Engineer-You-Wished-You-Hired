@@ -36,6 +36,7 @@ import SMThirdFeatured4 from './third-featured-sm-4.png'
 
 import FinalMe from './FinalMe.png'
 import Zoom from './zoomzoom.png'
+import Emann from './Emann.png'
 
 
 export const Images = {
@@ -43,6 +44,7 @@ export const Images = {
     Suntzu,
     Quote,
     Me,
+    Emann,
 
     Featured,
     Featured2,

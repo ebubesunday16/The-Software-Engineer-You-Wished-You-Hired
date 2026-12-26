@@ -65,15 +65,12 @@ const Stack = () => {
           <div className='space-y-8 sm:space-y-12 lg:space-y-16 w-full'>
 
             {/* Fun Fact Header */}
-            <motion.div 
-              className=' flex flex-col items-center'
-              style={{
-                color: useTransform(scrollYProgress, [0, 0.1111], ['#fdf9f0', '#141414'])
-              }}
+            <div 
+              className=' flex flex-col items-center text-[#141414]'
             >
               <p className='font-bold text-xs sm:text-sm'>Here&apos;s a fun fact:</p>
               <p className='text-center text-sm sm:text-base'>We are skilled and use the sharpest weapon</p>
-            </motion.div>
+            </div>
 
             {/* Quote Section */}
             <div className='flex flex-col gap-y-3'>

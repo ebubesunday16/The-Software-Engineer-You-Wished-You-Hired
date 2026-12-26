@@ -1,199 +1,119 @@
-'use client'
-import { LabelDiamond, LabelOne } from '@/assets/svg'
-import React, { useRef, useState } from 'react'
-import { motion, useInView, useMotionValueEvent, useScroll, useTransform, AnimatePresence } from 'motion/react'
+﻿'use client'
+import React, { useRef } from 'react'
+import { motion, useInView } from 'motion/react'
 import Image from 'next/image'
 import { Images } from '@/assets/png'
 
+const TrapeziumBadge = ({ fill, width, height, children }) => (
+  <div style={{ position: 'relative', flexShrink: 0, width, height }}>
+    <svg
+      viewBox='0 0 180 176'
+      fill='none'
+      xmlns='http://www.w3.org/2000/svg'
+      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+      preserveAspectRatio='none'
+    >
+      <path
+        d='M0 18C0 8.05887 8.05887 0 18 0L130.717 0C137.844 0 144.301 4.20612 147.181 10.7261L177.804 80.0417C179.841 84.6522 179.851 89.9054 177.833 94.5239L147.159 164.708C144.294 171.264 137.819 175.5 130.666 175.5H18C8.05886 175.5 0 167.441 0 157.5V18Z'
+        fill={fill}
+      />
+    </svg>
+    <div style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: '73%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      {children}
+    </div>
+  </div>
+)
+
+const DiamondsFour = ({ size = 23 }) => (
+  <svg width={size} height={size} viewBox='0 0 23 23' fill='none' xmlns='http://www.w3.org/2000/svg'>
+    <rect x='8.5' y='0.5'  width='5.5' height='5.5' rx='0.5' fill='#0C0D0D' transform='rotate(45 11.25 3.25)'  />
+    <rect x='8.5' y='16'   width='5.5' height='5.5' rx='0.5' fill='#0C0D0D' transform='rotate(45 11.25 18.75)' />
+    <rect x='16'  y='8.5'  width='5.5' height='5.5' rx='0.5' fill='#0C0D0D' transform='rotate(45 18.75 11.25)' />
+    <rect x='0.5' y='8.5'  width='5.5' height='5.5' rx='0.5' fill='#0C0D0D' transform='rotate(45 3.25 11.25)'  />
+  </svg>
+)
+
 const Introduction = () => {
-
   const pageRef = useRef(null)
-  const { scrollYProgress } = useScroll({
-    target: pageRef,
-    offset: ['start start', 'end end']
-  })
-
-  const stickRef = useRef(null)
-  const isInView = useInView(stickRef, { once: true  })
-  const PageView = useInView(pageRef, { once: true })
-
-  const [softwareText, setSoftwareText] = useState('Frontend')
-
-  // 🌀 Scroll-based toggle between Frontend and Backend
-  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-    if (latest < 0.4) setSoftwareText('Software')
-    else if (latest < 0.7) setSoftwareText('Frontend') 
-    else if (latest < 0.9) setSoftwareText('Backend')
-    else setSoftwareText('Software')
-  console.log('introduction', latest)
-  })
-
-  const paragraph = `I design and build websites and applications that are beautiful, structured, and secure by default.`
-  const paragraph2 = `With a BSc in Computer Science and over 3 years of hands-on experience, I bring structure, technical expertise and design sense to every project i work on. These are my manthras!`
-
-  const words = paragraph.split(' ')
-  const words2 = paragraph2.split(' ')
-
-  const containerVariants = {
-    hidden: { opacity: 1 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.01,
-        delayChildren: 0.3
-      }
-    }
-  }
-
-  const containerVariants2 = {
-    hidden: { opacity: 1 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.05,
-        delayChildren: 0.4 + (words.length * 0.06)
-      }
-    }
-  }
-
-  const wordVariants = {
-    hidden: { 
-      color: '#313131', 
-      backgroundColor: '#313131', 
-      borderRadius: 24 
-    },
-    visible: { 
-      color: '#fdf9f0', 
-      backgroundColor: '#141414', 
-      borderRadius: 0,   
-      borderTopLeftRadius: useTransform(scrollYProgress, [0, 0.067, 0.134, 0.2, 0.4], [72, 16, 16, 10.66,  0]),
-      borderTopRightRadius: useTransform(scrollYProgress, [0, 0.067, 0.134, 0.2, 0.4 ], [72, 16, 16, 10.66, 0]),
-      y: useTransform(scrollYProgress, [0, 0.134, 0.4], [0, -100, 0 ])
-    },
-  }
+  const isInView = useInView(pageRef, { once: true })
 
   return (
-    <motion.div
-      ref={pageRef}
-      className='bg-brand-black h-[200vh]'
-    >
-      <motion.div 
-        className='h-screen sticky top-0 bg-brand-black '
-        id='introduction'
-      >
-        <div className='max-w-[1200px] mx-auto flex flex-col justify-between items-center py-24 px-4 h-full'>
-          <div className=' justify-center  flex gap-2 items-center overflow-hidden'>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={PageView ? { opacity: 1, x: 0, scale: [0.95, 1.05, 1]  } : { opacity: 0}}
-              transition={{ duration: 0.3, ease: 'easeOut' }}
-            >
-              <LabelOne />
-            </motion.div>
+    <div ref={pageRef} className='bg-brand-black py-16 sm:py-20 lg:py-24 px-4' id='introduction'>
+      <div className='max-w-[1200px] mx-auto flex flex-col items-center gap-y-16 sm:gap-y-24 lg:gap-y-36'>
 
-            <motion.p
-              initial={{ width: 0, opacity: 0 }}
-              animate={PageView ? { width: 'auto', opacity: 1, scale: [0.95, 1.05, 1]  } : { width: 0, opacity: 0 }}
-              transition={{ duration: 0.4, delay: 0.3, ease: 'easeOut' }}
-              className='rounded-[12px] border border-[#FBF0E6] font-semibold text-xs text-[#FBF0E6] py-1.5 px-2.5 whitespace-nowrap overflow-hidden'
+        {/* ── Label row ── */}
+        <div className='flex flex-row items-center gap-[15px]'>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={isInView ? { opacity: 1, scale: [0.95, 1.05, 1] } : { opacity: 0 }}
+            transition={{ duration: 0.3, ease: 'easeOut' }}
+          >
+            <TrapeziumBadge fill='#D64045' width={41} height={36}>
+              <span style={{ fontWeight: 700, fontSize: 14, lineHeight: '19px', color: '#0C0D0D' }}>1</span>
+            </TrapeziumBadge>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, width: 0 }}
+            animate={isInView ? { opacity: 1, width: 'auto', scale: [0.95, 1.05, 1] } : { opacity: 0, width: 0 }}
+            transition={{ duration: 0.4, delay: 0.3, ease: 'easeOut' }}
+            style={{ overflow: 'hidden', flexShrink: 0 }}
+          >
+            <div
+              className='whitespace-nowrap font-semibold text-xs sm:text-sm'
+              style={{ padding: '7px 10px', border: '1px solid #FBFFFE', borderRadius: 12, color: '#FBFFFE' }}
             >
               Introduction
-            </motion.p>
-
-            
-          </div>
-
-          <div className='flex flex-col sm:flex-row items-center gap-x-4 lg:gap-x-8 gap-y-2 justify-center'>
-            <div className='flex-1'>
-              <Image 
-                src={Images.Me}
-                width={277}
-                height={184}
-                sizes="(max-width: 768px) 333px, (max-width: 1200px) 420px"
-                
-                alt=''
-                className=' w-full sm:max-w-[460px]'
-              />
-
             </div>
-
-            <div className='flex-1 space-y-4'>
-              <div className=''>
-                <span>
-                  <LabelDiamond className="inline-block mb-2 mr-1.5" />
-                </span>
-                <span className='text-2xl sm:text-3xl lg:text-4xl  font-champBlack text-brand-white'>
-                  I’m Emmanuel Sunday,&nbsp;
-
-                  {/* 🔥 Dynamic Frontend / Backend span */}
-                  <motion.span 
-                    layout
-                    className='bg-[#8BDFDD] text-brand-black px-2 rounded-[8px] inline-block relative'
-                  >
-                    <AnimatePresence mode='wait'>
-                      <motion.span
-                        key={softwareText}
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -8 }}
-                        transition={{ duration: 0.25 }}
-                        className='inline-block'
-                      >
-                        {softwareText}
-                      </motion.span>
-                    </AnimatePresence>
-                  </motion.span>
-
-                  &nbsp;Engineer, and CS Junior Student.
-                </span>
-              </div>
-
-              <motion.div className='space-y-4 text-brand-white text-sm sm:text-base'>
-                <motion.p
-                  ref={stickRef}
-                  variants={containerVariants}
-                  initial='hidden'
-                  animate={isInView ? 'visible' : 'hidden'}
-                >
-                  {words.map((item, i) => (
-                    <motion.span
-                      key={i}
-                      variants={wordVariants}
-                      className='text-[#313131] bg-[#313131] rounded-3xl'
-                    >
-                      {item + ' '}
-                    </motion.span>
-                  ))}
-                </motion.p>
-
-                <motion.p
-                  variants={containerVariants2}
-                  initial='hidden'
-                  animate={isInView ? 'visible' : 'hidden'}
-                >
-                  {words2.map((item, i) => (
-                    <motion.span
-                      key={i}
-                      variants={wordVariants}
-                      className='text-[#313131] bg-[#313131] rounded-3xl'
-                    >
-                      {item + ' '}
-                    </motion.span>
-                  ))}
-                </motion.p>
-              </motion.div>
-            </div>
-
-          </div>
-
-          <div className='lg:hidden'></div> 
-
+          </motion.div>
         </div>
 
+        {/* ── Content row — stacked on mobile, side-by-side on sm+ ── */}
+        <div className='flex flex-col sm:flex-row items-start w-full gap-y-10 sm:gap-x-[60px] lg:gap-x-[95px]'>
 
+          {/* Photo — full width on mobile, equal half on sm+ */}
+          <div className='w-full sm:flex-1 sm:basis-0'>
+            <Image
+              src={Images.Emann}
+              alt='Emmanuel Sunday'
+              width={316}
+              height={271}
+              className='w-full sm:max-w-full h-auto object-cover object-top'
+            />
+          </div>
 
-      </motion.div>
-    </motion.div>
+          {/* Text column — equal half on sm+ */}
+          <div className='w-full sm:flex-1 sm:basis-0 flex flex-col items-start gap-10 sm:gap-12 lg:gap-[69px]'>
+
+            {/* Heading block: badge inline at the start of the first line */}
+            <div>
+              {/*
+                The badge sits as an inline-block before the heading text.
+                We use a wrapping div with inline display so the badge
+                flows with the first line of text naturally.
+              */}
+              <h1 className='font-champBlack text-[28px] sm:text-[36px] lg:text-[48px] leading-[1.25] text-[#FBFFFE]'>
+                <span className='inline-block align-middle mr-2 mb-1'>
+                  <TrapeziumBadge fill='#0496FF' width={38} height={34}>
+                    <DiamondsFour size={17} />
+                  </TrapeziumBadge>
+                </span>
+                I&apos;m Emmanuel Sunday, my job is quirky
+              </h1>
+            </div>
+
+            {/* Body copy */}
+            <p className='text-[#FDF9F0] text-sm sm:text-base lg:text-xl leading-[1.5] lg:leading-[24px] max-w-[462px]'>
+              I&apos;m really just the guy who ensures the gap between what customers want in a product
+              and the engineering behind it is solid. I build web applications, mobile applications,
+              AI agents, etc. A lot of people like to call me &ldquo;the product engineer.&rdquo;
+            </p>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
   )
 }
 
