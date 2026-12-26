@@ -76,13 +76,13 @@ const Introduction = () => {
           {/* Text — full width on mobile */}
           <div className='w-full flex flex-col items-start gap-3 sm:gap-4 lg:gap-6'>
             <h1 className='font-champBlack text-[24px] sm:text-[36px] lg:text-[48px] text-[#FBFFFE]' style={{ lineHeight: 1.3 }}>
-              {/* Mobile badge */}
-              <span className='sm:hidden' style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 6, transform: 'translateY(-8%)' }}>
+              {/* Mobile badge — only below sm */}
+              <span className='inline-block sm:hidden' style={{ verticalAlign: 'middle', marginRight: 6, transform: 'translateY(-8%)' }}>
                 <TrapeziumBadge fill='#0496FF' w={26} h={22}>
                   <DiamondsFour />
                 </TrapeziumBadge>
               </span>
-              {/* Desktop badge */}
+              {/* Desktop badge — sm and above */}
               <span className='hidden sm:inline-block' style={{ verticalAlign: 'middle', marginRight: 8, transform: 'translateY(-8%)' }}>
                 <TrapeziumBadge fill='#0496FF' w={43} h={38}>
                   <DiamondsFour />
