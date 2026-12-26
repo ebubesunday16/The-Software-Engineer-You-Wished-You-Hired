@@ -3,8 +3,17 @@
 
 
 @theme inline {
-  --color-brand-black: #141414;
-  --color-brand-white: #fdf9f0;
+  --color-brand-black: #0C0D0D;
+  --color-brand-white: #FBFFFE;
+
+  /* New palette */
+  --color-black: #0C0D0D;
+  --color-primary: #0496FF;
+  --color-secondary: #D64045;
+  --color-yellow: #FFBC42;
+  --color-green: #73A580;
+  --color-pink: #F0B8B9;
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-champBlack: var(--font-champBlack);
