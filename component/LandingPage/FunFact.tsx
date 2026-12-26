@@ -1,124 +1,85 @@
 'use client'
-import { Images } from '@/assets/png'
-import { Leaf, Leaf2 } from '@/assets/svg'
-import { motion, useMotionValueEvent, useSpring, useTransform } from 'motion/react'
-import { useScroll } from 'motion/react'
-import Image from 'next/image'
+import { BluePattern, Hashtag } from '@/assets/svg'
+import { motion, useScroll, useSpring, useTransform } from 'motion/react'
 import React, { useRef } from 'react'
 
 const FunFact = () => {
-
   const pageRef = useRef(null)
-  const { scrollYProgress} = useScroll({
+  const { scrollYProgress } = useScroll({
     target: pageRef,
-    offset: ['start start', 'end start']
+    offset: ['start end', 'end start'],
   })
 
-  const expressiveSpatial = {
-    stiffness: 170,  
-    damping: 25,    
-    mass: 0.8,  
-  };
+  const spring = { stiffness: 160, damping: 28, mass: 0.9 }
 
-  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-    console.log('scrollYProgress for fun fact', latest)
-  })
+  // Border radius shrinks from pill → card as it enters view
+  const cardRadius = useSpring(
+    useTransform(scrollYProgress, [0, 0.35], [120, 36]),
+    spring
+  )
 
+  // Quote fades + slides up
+  const quoteOpacity = useTransform(scrollYProgress, [0.15, 0.35], [0, 1])
+  const quoteY       = useSpring(useTransform(scrollYProgress, [0.15, 0.35], [32, 0]), spring)
+
+  // Label fades in before quote
+  const labelOpacity = useTransform(scrollYProgress, [0.1, 0.25], [0, 1])
+  const labelY       = useSpring(useTransform(scrollYProgress, [0.1, 0.25], [16, 0]), spring)
+
+  // Hashtag slides in from right
+  const hashX       = useSpring(useTransform(scrollYProgress, [0.2, 0.38], [48, 0]), spring)
+  const hashOpacity = useTransform(scrollYProgress, [0.2, 0.38], [0, 1])
 
   return (
-    <motion.div 
-    className='h-[200vh] mt-12 '
-    ref={pageRef}
-    >
-      <motion.div 
-      className='h-screen mx-auto flex flex-col items-center bg-[#faeadc] sticky top-0 '
-      style={{
-        // borderTopLeftRadius: useTransform(scrollYProgress, [0, 0.1, 0.2, 0.3, 0.6], [72, 24, 24, 16,  0]),
-        // borderTopRightRadius: useTransform(scrollYProgress, [0, 0.1, 0.2, 0.3, 0.6 ], [72, 24, 24, 16, 0]),
-        background: useTransform(scrollYProgress, [0, 0.1111, 0.8, 0.9], ['#141414', '#faeadc', '#faeadc', '#141414'])
-        
-        
-      }}
-      >
-        <div className='flex h-full flex-col items-center space-y-20 justify-between py-24 px-4 max-w-[1024px]'>
-        <motion.div 
-        className=' flex flex-col items-center '
-        style={{
-          // opacity: useTransform(scrollYProgress, [0.72, 0.75], [0, 1]),
-          color: useTransform(scrollYProgress, [0, 0.1111], ['#fdf9f0', '#141414'])
-        }}
-        
+    <div className='bg-brand-black pt-56 pb-16 overflow-hidden' ref={pageRef}>
+      <div className='px-4 sm:px-8 lg:px-12 max-w-[1200px] mx-auto'>
+        <motion.div
+          className='relative overflow-hidden bg-primary w-full'
+          style={{ borderRadius: cardRadius }}
         >
-          <p className='font-bold text-xs '>Here's a fun fact:</p>
-          <p className='text-sm '>We build a lot here.</p>
-        </motion.div>
-
-        <div className="relative ">
-          <div className="absolute inset-0  flex items-center justify-center">
-            <Image
-              src={Images.Quote}
-              alt="background"
-              width={300}
-              height={300}
-              className=" max-w-none"
-            />
-          </div>
-          <motion.div
-            className="relative z-10 px-4"
-            style={{
-              opacity: useTransform(scrollYProgress, [0.31, 0.34], [0, 1]),
-            }}
-          >
-            <p className="text-center font-champBlack text-3xl text-brand-black sm:text-4xl max-w-3xl">
-              The man who builds his idea is the man who actually has an idea.
-            
-            </p>
-          </motion.div>
-
-        </div>
-
-
-
-        <div className='flex items-center gap-x-6 self-end pb-8 text-brand-black'>
-          <motion.div
-            style={{
-              // color: useTransform(scrollYProgress, [0, 0.1111], ['#fdf9f0', '#141414'])
-            }}
-          >
-            <p className='text-xs sm:text-sm font-semibold'>Sun Tzu</p>
-            <p className='text-[10px] sm:text-xs '>The Author of the  Art<br/> of War</p>
-          </motion.div>
-          <Image 
-            src={Images.Suntzu}
-            width={48}
-            height={48}
-            alt='suntzu'
+          {/* Blue pattern */}
+          <BluePattern
+            className='absolute inset-0 w-full h-full'
+            preserveAspectRatio='xMidYMid slice'
           />
-        </div>
-        </div>
-        {/* <motion.div
-        className=''
-          transition={{
-            type: 'spring',
-            ease: 'backIn'
-          }}
-          style={{
-            y: useSpring(useTransform(scrollYProgress, [0, 0.3], [1, 400]), expressiveSpatial),
-            x: useSpring(useTransform(scrollYProgress, [0, 0.3 ], [0, 23]), expressiveSpatial),
-            rotate: useTransform(scrollYProgress, [0, 0.2, 0.3,], [0, -180, -scrollYProgress]),
-            opacity: useSpring(useTransform(scrollYProgress, [0.26, 0.28], [1, 0]), expressiveSpatial),
-            
-          }}
-        >
-          <Leaf className={' scale-90'}/>
-        </motion.div> */}
 
-        
+          {/* Content */}
+          <div className='relative z-10 flex flex-col items-center justify-between gap-y-8 min-h-[360px] sm:min-h-[500px] lg:min-h-[620px] px-6 sm:px-12 lg:px-16 py-10 sm:py-14 lg:py-16'>
 
+            {/* Label */}
+            <motion.div
+              className='text-center'
+              style={{ opacity: labelOpacity, y: labelY }}
+            >
+              <p className='font-semibold text-sm sm:text-base text-black leading-snug'>
+                Here&apos;s a fun fact:<br />
+                I close that gap
+              </p>
+            </motion.div>
 
-      </motion.div>
+            {/* Quote */}
+            <motion.p
+              className='font-champBlack text-black text-center text-[26px] sm:text-[38px] lg:text-[48px] leading-tight max-w-[800px]'
+              style={{ opacity: quoteOpacity, y: quoteY }}
+            >
+              Products need to be understood,{' '}
+              imagined, and engineered.
+            </motion.p>
 
-    </motion.div>
+            {/* Hashtag — bottom right */}
+            <div className='w-full flex justify-end'>
+              <motion.div
+                className='flex items-center justify-center w-[72px] h-[72px] sm:w-[120px] sm:h-[120px] lg:w-[176px] lg:h-[176px] bg-primary rounded-full border border-[#242525]'
+                style={{ x: hashX, opacity: hashOpacity }}
+              >
+                <Hashtag className='w-[48px] h-[48px] sm:w-[80px] sm:h-[80px] lg:w-[116px] lg:h-[116px]' />
+              </motion.div>
+            </div>
+
+          </div>
+        </motion.div>
+      </div>
+    </div>
   )
 }
 
