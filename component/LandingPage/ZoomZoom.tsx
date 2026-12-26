@@ -54,13 +54,14 @@ type MobileLayout = {
 }
 
 const getMobileLayout = (stageWidth: number): MobileLayout => {
-  // 20% of stage width, min 88px, max 120px
-  const iconSize = Math.min(Math.max(Math.floor(stageWidth * 0.20), 88), 120)
+  // Initial display size — smaller on sub-360 screens
+  const minSize  = stageWidth < 360 ? 72 : 88
+  const maxSize  = stageWidth < 360 ? 80 : 120
+  const iconSize = Math.min(Math.max(Math.floor(stageWidth * 0.20), minSize), maxSize)
   const gap      = Math.max(Math.floor(iconSize * 0.18), 10)
   const step     = iconSize + gap
 
   // 4 icons centred: [-1.5*step, -0.5*step, +0.5*step, +1.5*step]
-  // Speaker at 0 (hidden behind Clapper)
   const spread: [number, number, number, number, number] = [
     -Math.round(1.5 * step),
     -Math.round(0.5 * step),
@@ -69,10 +70,12 @@ const getMobileLayout = (stageWidth: number): MobileLayout => {
     0,
   ]
 
-  // Cluster: 5 icons at scale 0.40
-  const cs  = Math.floor(iconSize * 0.40)
-  const cg  = Math.max(6, Math.floor(cs * 0.15))
-  const cst = cs + cg
+  // Cluster uses a FIXED base of 88px regardless of initial display size,
+  // so the cluster/scatter phases look the same on all mobile screens.
+  const clusterBase = 88
+  const cs  = Math.floor(clusterBase * 0.40)  // 35px
+  const cg  = Math.max(6, Math.floor(cs * 0.15)) // ~5px → use 6
+  const cst = cs + cg  // ~41px step
   const clusterX: [number, number, number, number, number] = [
     -2 * cst, -cst, 0, cst, 2 * cst,
   ]
@@ -113,35 +116,40 @@ const ZoomZoom = () => {
     ghost: { x: 0, y: 0 },
   })
 
-  // null = desktop (uses hardcoded values), MobileLayout = mobile
-  const [mobile, setMobile] = useState<MobileLayout | null>(null)
+  // null = not yet measured (hides icons to prevent flash), false = desktop, MobileLayout = mobile
+  const [mobile, setMobile] = useState<MobileLayout | null | false>(null)
 
+  // Step 1 — measure layout on mount + resize
   useLayoutEffect(() => {
-    const measure = () => {
+    const measureLayout = () => {
       if (!stageRef.current) return
-      const stage   = stageRef.current.getBoundingClientRect()
-      const stageCx = stage.left + stage.width  / 2
-      const stageCy = stage.top  + stage.height / 2
-
-      // Set mobile layout only when below 768px
-      setMobile(stage.width < 768 ? getMobileLayout(stage.width) : null)
-
-      const next = { ...finalPos }
-      ;(Object.keys(slotRefs) as SlotKey[]).forEach((key) => {
-        const el = slotRefs[key].current
-        if (!el) return
-        const r = el.getBoundingClientRect()
-        next[key] = {
-          x: (r.left + r.width  / 2) - stageCx,
-          y: (r.top  + r.height / 2) - stageCy,
-        }
-      })
-      setFinalPos(next)
+      const w = stageRef.current.getBoundingClientRect().width
+      setMobile(w < 768 ? getMobileLayout(w) : false)
     }
-    measure()
-    window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
+    measureLayout()
+    window.addEventListener('resize', measureLayout)
+    return () => window.removeEventListener('resize', measureLayout)
   }, [])
+
+  // Step 2 — measure slot positions AFTER mobile state (and thus SLOT size) has updated
+  useLayoutEffect(() => {
+    if (mobile === null) return  // not ready yet
+    if (!stageRef.current) return
+    const stage   = stageRef.current.getBoundingClientRect()
+    const stageCx = stage.left + stage.width  / 2
+    const stageCy = stage.top  + stage.height / 2
+    const next = { zoom: {x:0,y:0}, hash: {x:0,y:0}, clap: {x:0,y:0}, ghost: {x:0,y:0} }
+    ;(Object.keys(slotRefs) as SlotKey[]).forEach((key) => {
+      const el = slotRefs[key].current
+      if (!el) return
+      const r = el.getBoundingClientRect()
+      next[key] = {
+        x: (r.left + r.width  / 2) - stageCx,
+        y: (r.top  + r.height / 2) - stageCy,
+      }
+    })
+    setFinalPos(next)
+  }, [mobile])
 
   const { scrollYProgress } = useScroll({
     target: pageRef,
@@ -221,9 +229,10 @@ const ZoomZoom = () => {
     if (opacityMode === 'fadeOut') {
       opacity = useTransform(scrollYProgress, [S.DWELL_END, S.SPEAKER_FADE_END], [1, 0])
     } else if (opacityMode === 'fadeIn') {
+      // Mobile speaker: hidden until icons scatter to final positions, fades in mid-arrangement
       opacity = useTransform(scrollYProgress,
-        [0, S.CLUSTER_IN_START, S.CLUSTER_IN_END, S.DWELL_END, S.SPEAKER_FADE_END],
-        [0, 0,                  1,                1,            0                 ]
+        [0, S.FINAL_START, S.FINAL_START + 0.07, S.SPEAKER_FADE_END],
+        [0, 0,             1,                    0                  ]
       )
     }
 
@@ -231,19 +240,21 @@ const ZoomZoom = () => {
   }
 
   // Spread values: mobile uses derived, desktop uses exact Figma values
-  const spread      = mobile ? mobile.spread      : [-427, -214, 0, 213, 426] as const
-  const speakerMode = mobile ? 'fadeIn' : 'fadeOut'
+  const spread      = (mobile && mobile !== false) ? mobile.spread      : [-427, -214, 0, 213, 426] as const
+  const speakerMode = (mobile && mobile !== false) ? 'fadeIn' : 'fadeOut'
 
   const zoom    = makeIcon(spread[0], 0, finalPos.zoom.x,  finalPos.zoom.y,  0, snap)
   const hash    = makeIcon(spread[1], 1, finalPos.hash.x,  finalPos.hash.y,  1, trail)
   const clap    = makeIcon(spread[2], 2, finalPos.clap.x,  finalPos.clap.y,  2, trail)
   const ghost   = makeIcon(spread[3], 3, finalPos.ghost.x, finalPos.ghost.y, 3, lazy)
-  const speakerFinalX = mobile ? mobile.speakerFinalX : 180
+  const speakerFinalX = (mobile && mobile !== false) ? mobile.speakerFinalX : 180
+  const isMobileLayout = mobile && mobile !== false
   const speaker = makeIcon(spread[4], 4, speakerFinalX,    0,                4, crawl, speakerMode)
 
   // Desktop: hardcoded sizes (exact as committed). Mobile: derived.
-  const isDesktop   = !mobile
-  const iconSize    = mobile ? mobile.iconSize : 176
+  const isDesktop   = mobile === false
+  const isReady     = mobile !== null  // hide icons until layout is measured
+  const iconSize    = isMobileLayout ? (mobile as MobileLayout).iconSize : 176
   const iconSizeStr = `${iconSize}px`
   const SLOT        = isDesktop ? Math.round(176 * S.FINAL_SCALE) : Math.round(iconSize * S.FINAL_SCALE)
   const ratio       = iconSize / 176
@@ -273,7 +284,7 @@ const ZoomZoom = () => {
 
           {/* ── FINAL TEXT ── */}
           <div className='absolute inset-0 flex items-center justify-center'>
-            <div className={`flex flex-col items-center font-champBlack text-brand-white leading-snug select-none ${mobile ? 'text-[32px]' : 'text-[48px] lg:text-[64px]'}`}>
+            <div className={`flex flex-col items-center font-champBlack text-brand-white leading-snug select-none ${isMobileLayout ? 'text-[32px]' : 'text-[48px] lg:text-[64px]'}`}>
               <div className='flex items-center gap-x-2'>
                 <motion.span style={{ opacity: tI.opacity, x: tI.x }}>I</motion.span>
                 <span ref={slotRefs.hash} style={{ width: SLOT, height: SLOT, display: 'inline-block' }} />
@@ -292,7 +303,7 @@ const ZoomZoom = () => {
           </div>
 
           {/* ── ICONS ── */}
-          <div className='absolute inset-0 flex items-center justify-center pointer-events-none z-20'>
+          <div className={`absolute inset-0 flex items-center justify-center pointer-events-none z-20 ${isReady ? '' : 'invisible'}`}>
 
             {/* ZOOM */}
             {isDesktop ? (
@@ -368,20 +379,13 @@ const ZoomZoom = () => {
               </motion.div>
             )}
 
-            {/* SPEAKER */}
-            {isDesktop ? (
+            {/* SPEAKER — desktop only (not used in mobile final arrangement) */}
+            {isDesktop && (
               <motion.div
                 className='absolute flex items-center justify-center w-[176px] h-[176px] bg-primary rounded-[18px]'
                 style={{ x: speaker.x, y: speaker.y, scale: speaker.scale, opacity: speaker.opacity }}
               >
                 <Speaker width={120} height={120} />
-              </motion.div>
-            ) : (
-              <motion.div
-                className='absolute flex items-center justify-center bg-primary rounded-[18px]'
-                style={{ width: iconSizeStr, height: iconSizeStr, x: speaker.x, y: speaker.y, scale: speaker.scale, opacity: speaker.opacity }}
-              >
-                <Speaker width={svgLarge} height={svgLarge} />
               </motion.div>
             )}
 
