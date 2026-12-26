@@ -11,83 +11,80 @@ import {
 import { useRouter } from 'next/navigation'
 
 /**
- * SCROLL SEQUENCE  (scrollYProgress 0 → 1 over 550vh)
- *
- * AT LOAD (scroll = 0):
- *   - Headline visible at top of stage, opacity 1
- *   - All 5 icons already visible in their row, full size, below the headline
- *
- * [0 → 0.30]   STATE 1 — Nothing moves. Headline + icons sit in view.
- *
- * [0.30→ 0.44] STATE 2a — Headline fades out (no movement, just opacity).
- *               Icons shrink + converge to cluster.
- *
- * [0.44→ 0.56] STATE 2b — DWELL. Icons sit in cluster. Nothing moves.
- *
- * [0.56→ 0.70] STATE 3a — Icons move from cluster to final slot positions.
- *
- * [0.70→ 0.72] Pause — icons settled.
- *
- * [0.72→ 0.88] STATE 3b — Text fades in row by row.
- *
- * [0.88→ 0.96] CTA fades in.
- *
- * ICON INITIAL POSITIONS (Figma, relative to stage center):
- *   The row sits ~160px below stage center (below the headline).
- *   X offsets: Zoom=-427, Hash=-214, Clap=0, Ghost=+213, Speaker=+426
- *
- * CLUSTER POSITIONS (State 2b, scale 0.40 → 70px wide, 10px gap → 80px step):
- *   Zoom=-160, Hash=-80, Clap=0, Ghost=+80, Speaker=+160  — all y=0
- *
- * FINAL POSITIONS: measured from DOM refs (slot spans in the text layout).
+ * DESKTOP (≥ 768px): exact committed values — nothing changed from 84b9b6d.
+ * MOBILE  (< 768px): 4 icons in row, sizes derived from stage width,
+ *                    Speaker hidden then fades in during cluster phase.
  */
 
+// ── Timing (identical for all screen sizes) ──────────────────────────────────
 const S = {
-  // Icons start at the icon-row position inside the centered flex group.
-  // headline (~230px tall) + gap-y-16 (64px) → icon row center ≈ 152px below stage center.
-  START_Y: 152,
-
-  // Icons climb to where the headline center sits: ~152px above stage center.
-  CLIMB_TO_Y: -152,
-
-  // Each icon starts climbing at a different scroll point (ladder stagger).
-  // Zoom goes first, Speaker goes last.
-  CLIMB_START_BASE: 0.03,
-  CLIMB_STAGGER:    0.04,
-  CLIMB_DURATION:   0.12,
-
-  // Headline fades out while shapes are climbing up through it
+  START_Y:             152,
+  CLIMB_TO_Y:         -152,
+  CLIMB_START_BASE:    0.03,
+  CLIMB_STAGGER:       0.04,
+  CLIMB_DURATION:      0.12,
   HEADLINE_FADE_START: 0.05,
   HEADLINE_FADE_END:   0.22,
-
-  // After climbing, icons converge toward cluster center (y=0)
-  CLUSTER_IN_START: 0.24,
-  CLUSTER_IN_END:   0.40,
-  CLUSTER_SCALE:    0.40,
-  // 70px wide icons + 10px gap = 80px step
+  CLUSTER_IN_START:    0.24,
+  CLUSTER_IN_END:      0.40,
+  CLUSTER_SCALE:       0.40,
   CLUSTER_X: [-160, -80, 0, 80, 160] as const,
+  DWELL_END:           0.54,
+  FINAL_START:         0.54,
+  FINAL_END:           0.68,
+  FINAL_SCALE:         0.52,
+  TEXT_ROW_1:          0.70,
+  TEXT_ROW_2:          0.74,
+  TEXT_ROW_3:          0.78,
+  TEXT_ROW_4:          0.82,
+  TEXT_DUR:            0.06,
+  CTA_IN:              0.88,
+  CTA_OUT:             0.96,
+  SPEAKER_FADE_END:    0.62,
+}
 
-  // Dwell — icons sit in cluster, nothing moves
-  DWELL_END: 0.54,
+// ── Mobile layout (only used when width < 768) ───────────────────────────────
+type MobileLayout = {
+  iconSize:   number
+  spread:     [number, number, number, number, number]
+  clusterX:   [number, number, number, number, number]
+  speakerFinalX: number
+  startY:     number
+  climbToY:   number
+}
 
-  // Icons scatter to final text positions
-  FINAL_START: 0.54,
-  FINAL_END:   0.68,
-  FINAL_SCALE: 0.52,
+const getMobileLayout = (stageWidth: number): MobileLayout => {
+  // 20% of stage width, min 88px, max 120px
+  const iconSize = Math.min(Math.max(Math.floor(stageWidth * 0.20), 88), 120)
+  const gap      = Math.max(Math.floor(iconSize * 0.18), 10)
+  const step     = iconSize + gap
 
-  // Text rows fade in after icons are settled
-  TEXT_ROW_1: 0.70,
-  TEXT_ROW_2: 0.74,
-  TEXT_ROW_3: 0.78,
-  TEXT_ROW_4: 0.82,
-  TEXT_DUR:   0.06,
+  // 4 icons centred: [-1.5*step, -0.5*step, +0.5*step, +1.5*step]
+  // Speaker at 0 (hidden behind Clapper)
+  const spread: [number, number, number, number, number] = [
+    -Math.round(1.5 * step),
+    -Math.round(0.5 * step),
+     Math.round(0.5 * step),
+     Math.round(1.5 * step),
+    0,
+  ]
 
-  // CTA
-  CTA_IN:  0.88,
-  CTA_OUT: 0.96,
+  // Cluster: 5 icons at scale 0.40
+  const cs  = Math.floor(iconSize * 0.40)
+  const cg  = Math.max(6, Math.floor(cs * 0.15))
+  const cst = cs + cg
+  const clusterX: [number, number, number, number, number] = [
+    -2 * cst, -cst, 0, cst, 2 * cst,
+  ]
 
-  // Speaker fades out during final scatter
-  SPEAKER_FADE_END: 0.62,
+  return {
+    iconSize,
+    spread,
+    clusterX,
+    speakerFinalX: 2 * cst,
+    startY:   120,
+    climbToY: -120,
+  }
 }
 
 const snap  = { stiffness: 340, damping: 28, mass: 0.8 }
@@ -116,13 +113,20 @@ const ZoomZoom = () => {
     ghost: { x: 0, y: 0 },
   })
 
+  // null = desktop (uses hardcoded values), MobileLayout = mobile
+  const [mobile, setMobile] = useState<MobileLayout | null>(null)
+
   useLayoutEffect(() => {
     const measure = () => {
       if (!stageRef.current) return
       const stage   = stageRef.current.getBoundingClientRect()
       const stageCx = stage.left + stage.width  / 2
       const stageCy = stage.top  + stage.height / 2
-      const next    = { ...finalPos }
+
+      // Set mobile layout only when below 768px
+      setMobile(stage.width < 768 ? getMobileLayout(stage.width) : null)
+
+      const next = { ...finalPos }
       ;(Object.keys(slotRefs) as SlotKey[]).forEach((key) => {
         const el = slotRefs[key].current
         if (!el) return
@@ -144,12 +148,13 @@ const ZoomZoom = () => {
     offset: ['start start', 'end end'],
   })
 
-  // ── HEADLINE — top of stage, fades out only ── 
+  // ── HEADLINE ──────────────────────────────────────────────────────────
   const headlineOpacity = useTransform(
     scrollYProgress,
     [S.HEADLINE_FADE_START, S.HEADLINE_FADE_END],
     [1, 0]
   )
+
   // ── FINAL TEXT ────────────────────────────────────────────────────────
   const mkText = (p: number, fromX: number) => ({
     opacity: useTransform(scrollYProgress, [p, p + S.TEXT_DUR], [0, 1]),
@@ -159,32 +164,37 @@ const ZoomZoom = () => {
   const tMake  = mkText(S.TEXT_ROW_2, +36)
   const tIdeas = mkText(S.TEXT_ROW_3, -36)
   const tMoove = mkText(S.TEXT_ROW_4, +36)
+
   // ── CTA ───────────────────────────────────────────────────────────────
   const ctaOpacity = useTransform(scrollYProgress, [S.CTA_IN, S.CTA_OUT], [0, 1])
   const ctaY       = useSpring(useTransform(scrollYProgress, [S.CTA_IN, S.CTA_OUT], [20, 0]), snap)
 
   // ── ICON FACTORY ──────────────────────────────────────────────────────
-  // Icons start below the fold. Each one climbs up at a staggered scroll
-  // point (ladder effect), settles at ROW_Y below the headline, then
-  // converges to cluster, dwells, and scatters to final text positions.
   const makeIcon = (
-    initX: number,
-    clusterIdx: number,
-    finalX: number,
-    finalY: number,
-    climbOrder: number,   // 0 = first to climb, 4 = last
-    cfg: typeof snap,
-    fadeOut = false,
+    initX:       number,
+    clusterIdx:  number,
+    finalX:      number,
+    finalY:      number,
+    climbOrder:  number,
+    cfg:         typeof snap,
+    opacityMode: 'normal' | 'fadeOut' | 'fadeIn' = 'normal',
   ) => {
     const climbStart = S.CLIMB_START_BASE + climbOrder * S.CLIMB_STAGGER
     const climbEnd   = climbStart + S.CLIMB_DURATION
-    const clusterX   = S.CLUSTER_X[clusterIdx]
+
+    // Use mobile cluster X if on mobile, else desktop
+    const clusterX = mobile
+      ? mobile.clusterX[clusterIdx]
+      : S.CLUSTER_X[clusterIdx]
+
+    const startY   = mobile ? mobile.startY   : S.START_Y
+    const climbToY = mobile ? mobile.climbToY : S.CLIMB_TO_Y
 
     const x = useSpring(
       useTransform(
         scrollYProgress,
-        [0,      climbStart, climbEnd, S.CLUSTER_IN_START, S.CLUSTER_IN_END, S.DWELL_END, S.FINAL_START, S.FINAL_END],
-        [initX,  initX,      initX,    initX,               clusterX,         clusterX,    clusterX,      finalX     ]
+        [0,     climbStart, climbEnd, S.CLUSTER_IN_START, S.CLUSTER_IN_END, S.DWELL_END, S.FINAL_START, S.FINAL_END],
+        [initX, initX,      initX,    initX,               clusterX,         clusterX,    clusterX,      finalX     ]
       ),
       cfg
     )
@@ -192,8 +202,8 @@ const ZoomZoom = () => {
     const y = useSpring(
       useTransform(
         scrollYProgress,
-        [0,            climbStart,    climbEnd,       S.CLUSTER_IN_START, S.CLUSTER_IN_END, S.DWELL_END, S.FINAL_START, S.FINAL_END],
-        [S.START_Y,    S.START_Y,     S.CLIMB_TO_Y,   S.CLIMB_TO_Y,        0,                0,           0,             finalY     ]
+        [0,       climbStart, climbEnd,  S.CLUSTER_IN_START, S.CLUSTER_IN_END, S.DWELL_END, S.FINAL_START, S.FINAL_END],
+        [startY,  startY,     climbToY,  climbToY,            0,                0,           0,             finalY     ]
       ),
       cfg
     )
@@ -207,58 +217,63 @@ const ZoomZoom = () => {
       cfg
     )
 
-    const opacity = fadeOut
-      ? useTransform(scrollYProgress, [S.DWELL_END, S.SPEAKER_FADE_END], [1, 0])
-      : undefined
+    let opacity
+    if (opacityMode === 'fadeOut') {
+      opacity = useTransform(scrollYProgress, [S.DWELL_END, S.SPEAKER_FADE_END], [1, 0])
+    } else if (opacityMode === 'fadeIn') {
+      opacity = useTransform(scrollYProgress,
+        [0, S.CLUSTER_IN_START, S.CLUSTER_IN_END, S.DWELL_END, S.SPEAKER_FADE_END],
+        [0, 0,                  1,                1,            0                 ]
+      )
+    }
 
     return { x, y, scale, opacity }
   }
 
-  const zoom    = makeIcon(-427,  0, finalPos.zoom.x,  finalPos.zoom.y,  0, snap)
-  const hash    = makeIcon(-214,  1, finalPos.hash.x,  finalPos.hash.y,  1, trail)
-  const clap    = makeIcon(   0,  2, finalPos.clap.x,  finalPos.clap.y,  2, trail)
-  const ghost   = makeIcon( 213,  3, finalPos.ghost.x, finalPos.ghost.y, 3, lazy)
-  const speaker = makeIcon( 426,  4, 180,              0,                4, crawl, true)
+  // Spread values: mobile uses derived, desktop uses exact Figma values
+  const spread      = mobile ? mobile.spread      : [-427, -214, 0, 213, 426] as const
+  const speakerMode = mobile ? 'fadeIn' : 'fadeOut'
 
-  // Slot size = 176 × FINAL_SCALE ≈ 91px
-  const SLOT = Math.round(176 * S.FINAL_SCALE)
+  const zoom    = makeIcon(spread[0], 0, finalPos.zoom.x,  finalPos.zoom.y,  0, snap)
+  const hash    = makeIcon(spread[1], 1, finalPos.hash.x,  finalPos.hash.y,  1, trail)
+  const clap    = makeIcon(spread[2], 2, finalPos.clap.x,  finalPos.clap.y,  2, trail)
+  const ghost   = makeIcon(spread[3], 3, finalPos.ghost.x, finalPos.ghost.y, 3, lazy)
+  const speakerFinalX = mobile ? mobile.speakerFinalX : 180
+  const speaker = makeIcon(spread[4], 4, speakerFinalX,    0,                4, crawl, speakerMode)
+
+  // Desktop: hardcoded sizes (exact as committed). Mobile: derived.
+  const isDesktop   = !mobile
+  const iconSize    = mobile ? mobile.iconSize : 176
+  const iconSizeStr = `${iconSize}px`
+  const SLOT        = isDesktop ? Math.round(176 * S.FINAL_SCALE) : Math.round(iconSize * S.FINAL_SCALE)
+  const ratio       = iconSize / 176
+  const svgLarge    = isDesktop ? 120 : Math.round(120 * ratio)
+  const svgHash     = isDesktop ? 116 : Math.round(116 * ratio)
+  const svgGhost    = isDesktop ? 110 : Math.round(110 * ratio)
 
   return (
-    <motion.div
-      className='h-[550vh] flex flex-col'
-      ref={pageRef}
-    >
+    <motion.div className='h-[550vh] flex flex-col' ref={pageRef}>
       <div className='h-screen sticky top-0 flex flex-col pt-5 px-4 pb-5 overflow-hidden'>
 
-        {/* Header */}
         <Header className='' />
 
-        {/* Stage */}
         <div ref={stageRef} className='relative flex-1'>
 
-          {/* ── STATE 1 LAYOUT — headline + icon row as one centered group ── */}
-          {/* This div is the visual anchor. Both elements sit inside it so   */}
-          {/* they always center together and maintain spacing on any screen.  */}
+          {/* ── STATE 1 — centered group ── */}
           <div className='absolute inset-0 flex flex-col items-center justify-center gap-y-16 pointer-events-none'>
-
-            {/* Headline */}
             <motion.p
-              className='font-champBlack text-brand-white text-[48px] lg:text-[72px] leading-[1.15] max-w-[900px] text-center select-none z-10'
+              className='font-champBlack text-brand-white text-[32px] sm:text-[48px] lg:text-[72px] leading-[1.15] max-w-[900px] text-center select-none z-10 px-4'
               style={{ opacity: headlineOpacity }}
             >
               The product Engineer<br />
               you <span className='text-secondary'>wish</span> you hired
             </motion.p>
-
-            {/* Icon row placeholder — same width as the full spread so the   */}
-            {/* row occupies space and pushes the headline up correctly.       */}
-            {/* The actual icons float here via absolute transforms below.     */}
-            <div className='w-[176px] h-[176px] opacity-0' aria-hidden />
+            <div style={{ width: iconSizeStr, height: iconSizeStr }} className='opacity-0' aria-hidden />
           </div>
 
-          {/* ── FINAL TEXT — centered in stage, invisible until State 3 ── */}
+          {/* ── FINAL TEXT ── */}
           <div className='absolute inset-0 flex items-center justify-center'>
-            <div className='flex flex-col items-center font-champBlack text-brand-white text-[48px] lg:text-[64px] leading-snug select-none'>
+            <div className={`flex flex-col items-center font-champBlack text-brand-white leading-snug select-none ${mobile ? 'text-[32px]' : 'text-[48px] lg:text-[64px]'}`}>
               <div className='flex items-center gap-x-2'>
                 <motion.span style={{ opacity: tI.opacity, x: tI.x }}>I</motion.span>
                 <span ref={slotRefs.hash} style={{ width: SLOT, height: SLOT, display: 'inline-block' }} />
@@ -276,63 +291,106 @@ const ZoomZoom = () => {
             </div>
           </div>
 
-          {/* ── ICONS — anchored from stage center ── */}
+          {/* ── ICONS ── */}
           <div className='absolute inset-0 flex items-center justify-center pointer-events-none z-20'>
 
-            {/* ZOOM — red rounded square */}
-            <motion.div
-              className='absolute flex items-center justify-center w-[176px] h-[176px] bg-secondary rounded-[28px]'
-              style={{ x: zoom.x, y: zoom.y, scale: zoom.scale }}
-            >
-              <Zoom width={120} height={120} />
-            </motion.div>
+            {/* ZOOM */}
+            {isDesktop ? (
+              <motion.div
+                className='absolute flex items-center justify-center w-[176px] h-[176px] bg-secondary rounded-[28px]'
+                style={{ x: zoom.x, y: zoom.y, scale: zoom.scale }}
+              >
+                <Zoom width={120} height={120} />
+              </motion.div>
+            ) : (
+              <motion.div
+                className='absolute flex items-center justify-center bg-secondary rounded-[28px]'
+                style={{ width: iconSizeStr, height: iconSizeStr, x: zoom.x, y: zoom.y, scale: zoom.scale }}
+              >
+                <Zoom width={svgLarge} height={svgLarge} />
+              </motion.div>
+            )}
 
-            {/* HASHTAG — blue circle */}
-            <motion.div
-              className='absolute flex items-center justify-center w-[176px] h-[176px] bg-primary rounded-full border border-[#242525]'
-              style={{ x: hash.x, y: hash.y, scale: hash.scale }}
-            >
-              <Hashtag width={116} height={116} />
-            </motion.div>
+            {/* HASHTAG */}
+            {isDesktop ? (
+              <motion.div
+                className='absolute flex items-center justify-center w-[176px] h-[176px] bg-primary rounded-full border border-[#242525]'
+                style={{ x: hash.x, y: hash.y, scale: hash.scale }}
+              >
+                <Hashtag width={116} height={116} />
+              </motion.div>
+            ) : (
+              <motion.div
+                className='absolute flex items-center justify-center bg-primary rounded-full border border-[#242525]'
+                style={{ width: iconSizeStr, height: iconSizeStr, x: hash.x, y: hash.y, scale: hash.scale }}
+              >
+                <Hashtag width={svgHash} height={svgHash} />
+              </motion.div>
+            )}
 
-            {/* CLAPPER — green rounded square */}
-            <motion.div
-              className='absolute flex items-center justify-center w-[176px] h-[176px] bg-green rounded-[18px]'
-              style={{ x: clap.x, y: clap.y, scale: clap.scale }}
-            >
-              <Clapper />
-            </motion.div>
+            {/* CLAPPER */}
+            {isDesktop ? (
+              <motion.div
+                className='absolute flex items-center justify-center w-[176px] h-[176px] bg-green rounded-[18px]'
+                style={{ x: clap.x, y: clap.y, scale: clap.scale }}
+              >
+                <Clapper />
+              </motion.div>
+            ) : (
+              <motion.div
+                className='absolute flex items-center justify-center bg-green rounded-[18px]'
+                style={{ width: iconSizeStr, height: iconSizeStr, x: clap.x, y: clap.y, scale: clap.scale }}
+              >
+                <Clapper width={svgLarge} height={svgLarge} />
+              </motion.div>
+            )}
 
-            {/* GHOST — trapezium shape (SVG provides the yellow background shape) */}
-            <motion.div
-              className='absolute flex items-center justify-center w-[180px] h-[176px]'
-              style={{ x: ghost.x, y: ghost.y, scale: ghost.scale }}
-            >
-              {/* Trapezium is the background shape */}
-              <Trapezium className='absolute inset-0 w-full h-full' />
-              {/* Ghost icon sits on top, centered, slightly smaller */}
-              <div className='relative z-10 flex items-center justify-center w-[110px] h-[110px]'>
-                <Ghost />
-              </div>
-            </motion.div>
+            {/* GHOST — trapezium */}
+            {isDesktop ? (
+              <motion.div
+                className='absolute flex items-center justify-center w-[180px] h-[176px]'
+                style={{ x: ghost.x, y: ghost.y, scale: ghost.scale }}
+              >
+                <Trapezium className='absolute inset-0 w-full h-full' />
+                <div className='relative z-10 flex items-center justify-center w-[110px] h-[110px]'>
+                  <Ghost />
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div
+                className='absolute flex items-center justify-center'
+                style={{ width: iconSizeStr, height: iconSizeStr, x: ghost.x, y: ghost.y, scale: ghost.scale }}
+              >
+                <Trapezium className='absolute inset-0 w-full h-full' />
+                <div className='relative z-10 flex items-center justify-center' style={{ width: svgGhost, height: svgGhost }}>
+                  <Ghost width={svgGhost} height={svgGhost} />
+                </div>
+              </motion.div>
+            )}
 
-            {/* SPEAKER — blue rounded square, fades out before State 3 */}
-            <motion.div
-              className='absolute flex items-center justify-center w-[176px] h-[176px] bg-primary rounded-[18px]'
-              style={{ x: speaker.x, y: speaker.y, scale: speaker.scale, opacity: speaker.opacity }}
-            >
-              <Speaker width={120} height={120} />
-            </motion.div>
+            {/* SPEAKER */}
+            {isDesktop ? (
+              <motion.div
+                className='absolute flex items-center justify-center w-[176px] h-[176px] bg-primary rounded-[18px]'
+                style={{ x: speaker.x, y: speaker.y, scale: speaker.scale, opacity: speaker.opacity }}
+              >
+                <Speaker width={120} height={120} />
+              </motion.div>
+            ) : (
+              <motion.div
+                className='absolute flex items-center justify-center bg-primary rounded-[18px]'
+                style={{ width: iconSizeStr, height: iconSizeStr, x: speaker.x, y: speaker.y, scale: speaker.scale, opacity: speaker.opacity }}
+              >
+                <Speaker width={svgLarge} height={svgLarge} />
+              </motion.div>
+            )}
 
           </div>
 
         </div>
 
         {/* ── CTA ── */}
-        <motion.div
-          className='self-center'
-          style={{ opacity: ctaOpacity, y: ctaY }}
-        >
+        <motion.div className='self-center' style={{ opacity: ctaOpacity, y: ctaY }}>
           <button
             onClick={() => router.push('#finally')}
             className='bg-pink rounded-full px-10 py-3 font-bold text-brand-black text-sm'
