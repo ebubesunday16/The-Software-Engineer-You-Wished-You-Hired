@@ -132,7 +132,7 @@ const Introduction = () => {
           <div className='w-full flex flex-col items-start gap-3 sm:gap-4 lg:gap-6'>
 
             {/* Heading */}
-            <h1 className='font-champBlack text-[24px] sm:text-[36px] lg:text-[48px]' style={{ lineHeight: 1.1 }}>
+            <h1 className='font-champBlack text-[28px] sm:text-[36px] lg:text-[48px]' style={{ lineHeight: 1.1 }}>
               <span className='inline-block sm:hidden' style={{ verticalAlign: 'middle', marginRight: 6, transform: 'translateY(-8%)' }}>
                 <TrapeziumBadge fill='#0496FF' w={26} h={22}><DiamondsFour /></TrapeziumBadge>
               </span>
@@ -152,7 +152,7 @@ const Introduction = () => {
             </h1>
 
             {/* Description */}
-            <p className='text-xs sm:text-sm lg:text-base' style={{ lineHeight: 1.6, maxWidth: 462 }}>
+            <p className='text-sm sm:text-sm lg:text-base' style={{ lineHeight: 1.6, maxWidth: 462 }}>
               {DESC_WORDS.map((word, i) => (
                 <AnimatedWord
                   key={i}

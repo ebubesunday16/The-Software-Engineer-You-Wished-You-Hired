@@ -26,7 +26,7 @@ const TheThingBuilding = () => {
               </p>
             </div>
 
-            <p className='font-champBlack text-black text-center text-[26px] sm:text-[38px] lg:text-[48px] leading-tight max-w-[800px]'>
+            <p className='font-champBlack text-black text-center text-[28px] sm:text-[38px] lg:text-[48px] leading-tight max-w-[800px]'>
               Building a product means thinking beyond what works to what could go wrong
             </p>
 

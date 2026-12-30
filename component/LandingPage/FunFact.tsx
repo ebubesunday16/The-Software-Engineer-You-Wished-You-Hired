@@ -23,7 +23,7 @@ const FunFact = () => {
               </p>
             </div>
 
-            <p className='font-champBlack text-black text-center text-[26px] sm:text-[38px] lg:text-[48px] leading-tight max-w-[800px]'>
+            <p className='font-champBlack text-black text-center text-[28px] sm:text-[38px] lg:text-[48px] leading-tight max-w-[800px]'>
               Products need to be understood,{' '}
               imagined, and engineered.
             </p>

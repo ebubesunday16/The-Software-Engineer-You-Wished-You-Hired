@@ -90,7 +90,7 @@ const Stack = () => {
                     opacity: useTransform(scrollYProgress, [0.31, 0.34], [0, 1]),
                   }}
                 >
-                  <p className="font-champBlack text-2xl sm:text-3xl lg:text-4xl text-center max-w-3xl mx-auto">
+                  <p className="font-champBlack text-[28px] sm:text-3xl lg:text-4xl text-center max-w-3xl mx-auto">
                     The sharpest weapon is nothing in the hands of the unskilled.
                   </p>
                 </motion.div>
@@ -99,7 +99,7 @@ const Stack = () => {
 
             {/* Description */}
             <motion.div 
-              className='space-y-4 text-xs sm:text-sm max-w-3xl mx-auto'
+              className='space-y-4 text-sm sm:text-sm max-w-3xl mx-auto'
               style={{
                 color: useTransform(scrollYProgress, [0, 0.1111], ['#fdf9f0', '#141414'])
               }}

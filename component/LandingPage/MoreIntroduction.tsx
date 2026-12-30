@@ -96,7 +96,7 @@ export default function MoreIntroduction() {
 
         {/* ── Scroll-driven word reveal ──────────────────────────────────── */}
         <div
-          className='font-bold text-[24px] sm:text-[36px] lg:text-[52px] w-full'
+          className='font-bold text-[28px] sm:text-[36px] lg:text-[52px] w-full'
           style={{ lineHeight: 1.3 }}
         >
           {WORDS.map((word, i) => (
