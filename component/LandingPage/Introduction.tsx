@@ -25,16 +25,23 @@ const DiamondsFour = () => (
   </svg>
 )
 
-// ─── Single animated word ──────────────────────────────────────────────────────
+// ─── AnimatedWord ──────────────────────────────────────────────────────────────
+// useTransform lives here — inside a component — hook count is always fixed.
 function AnimatedWord({
   word,
-  progress,
+  smooth,
+  start,
+  end,
   revealColor = '#FBFFFE',
 }: {
   word: string
-  progress: MotionValue<number>
+  smooth: MotionValue<number>
+  start: number
+  end: number
   revealColor?: string
 }) {
+  const progress = useTransform(smooth, [start, end], [0, 1])
+
   const color = useTransform(
     progress,
     [0,         0.4,       0.41,      0.72,      1          ],
@@ -59,8 +66,6 @@ function AnimatedWord({
         color,
         backgroundColor: bg,
         borderRadius: radius,
-        paddingTop: '0',
-        paddingBottom: '0',
         paddingLeft: '0.05em',
         paddingRight: '0.05em',
         marginRight: '0.22em',
@@ -72,14 +77,28 @@ function AnimatedWord({
   )
 }
 
-// ─── Text content ─────────────────────────────────────────────────────────────
-const H1_WORDS = "I'm Emmanuel Sunday, my job is the product.".split(' ')
-const DESC_WORDS = "I'm really just the guy who ensures the gap between what customers want in a product and the engineering behind it is solid. I build web applications, mobile applications, AI agents, etc. A lot of people like to call me \"the product engineer.\"".split(' ')
+// ─── Static word ranges (plain data, no hooks) ────────────────────────────────
+const H1_TEXT  = "I'm Emmanuel Sunday, my job is the product."
+const DESC_TEXT = "I'm really just the guy who ensures the gap between what customers want in a product and the engineering behind it is solid. I build web applications, mobile applications, AI agents, etc. A lot of people like to call me \"the product engineer.\""
 
-const ALL_WORDS = [...H1_WORDS, ...DESC_WORDS]
-const TOTAL = ALL_WORDS.length
-const WAVE = 0.4
+const H1_WORDS   = H1_TEXT.split(' ')
+const DESC_WORDS = DESC_TEXT.split(' ')
+const ALL_WORDS  = [...H1_WORDS, ...DESC_WORDS]
+const TOTAL      = ALL_WORDS.length
+const WAVE       = 0.4
 
+const WORD_RANGES = ALL_WORDS.map((_, i) => {
+  const centre = i / (TOTAL - 1)
+  return {
+    start: Math.max(0, centre - WAVE / 2),
+    end:   Math.min(1, centre + WAVE / 2),
+  }
+})
+
+const H1_RANGES   = WORD_RANGES.slice(0, H1_WORDS.length)
+const DESC_RANGES = WORD_RANGES.slice(H1_WORDS.length)
+
+// ─── Component ────────────────────────────────────────────────────────────────
 const Introduction = () => {
   const pageRef = useRef<HTMLDivElement>(null)
   const isInView = useInView(pageRef, { once: true })
@@ -90,18 +109,6 @@ const Introduction = () => {
   })
 
   const smooth = useSpring(scrollYProgress, { stiffness: 80, damping: 22, mass: 0.5 })
-
-  // Build one progress value per word across the unified word list
-  const wordValues: MotionValue<number>[] = ALL_WORDS.map((_, i) => {
-    const centre = i / (TOTAL - 1)
-    const start  = Math.max(0, centre - WAVE / 2)
-    const end    = Math.min(1, centre + WAVE / 2)
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    return useTransform(smooth, [start, end], [0, 1])
-  })
-
-  const h1Values  = wordValues.slice(0, H1_WORDS.length)
-  const descValues = wordValues.slice(H1_WORDS.length)
 
   return (
     <div ref={pageRef} className='bg-brand-black py-16 sm:py-20 lg:py-24 px-4' id='introduction'>
@@ -163,14 +170,28 @@ const Introduction = () => {
                 <TrapeziumBadge fill='#0496FF' w={43} h={38}><DiamondsFour /></TrapeziumBadge>
               </span>
               {H1_WORDS.map((word, i) => (
-                <AnimatedWord key={i} word={word} progress={h1Values[i]} revealColor='#FBFFFE' />
+                <AnimatedWord
+                  key={i}
+                  word={word}
+                  smooth={smooth}
+                  start={H1_RANGES[i].start}
+                  end={H1_RANGES[i].end}
+                  revealColor='#FBFFFE'
+                />
               ))}
             </h1>
 
             {/* Description */}
             <p className='text-xs sm:text-sm lg:text-base' style={{ lineHeight: 1.6, maxWidth: 462 }}>
               {DESC_WORDS.map((word, i) => (
-                <AnimatedWord key={i} word={word} progress={descValues[i]} revealColor='#FDF9F0' />
+                <AnimatedWord
+                  key={i}
+                  word={word}
+                  smooth={smooth}
+                  start={DESC_RANGES[i].start}
+                  end={DESC_RANGES[i].end}
+                  revealColor='#FDF9F0'
+                />
               ))}
             </p>
 

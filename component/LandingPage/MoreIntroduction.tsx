@@ -21,58 +21,32 @@ const TrapeziumBadge = ({
 )
 
 // ─── AnimatedWord ──────────────────────────────────────────────────────────────
-//
-// Each word receives a progress value that is the scroll position mapped
-// specifically to that word's window. The mapping goes from -1 to 2:
-//
-//   progress < 0      → word is AHEAD of the window (not yet reached)
-//   progress 0 → 1    → word is INSIDE the window (the active 3-line zone)
-//   progress > 1      → word is BEHIND the window (already passed)
-//
-// Visual states:
-//   progress < 0      → invisible: color = bg = #0C0D0D, no pill
-//   progress 0→0.4    → blob:  color = bg = #252727, pill shape
-//   progress 0.4→0.7  → grey:  bg = #0C0D0D, color = #686a6a, still pill
-//   progress 0.7→1    → white: color = #FBFFFE, pill gone
-//   progress > 1      → invisible again: color = #0C0D0D, no pill
-//
-// Fixed padding always — zero layout shift.
-
+// Receives the shared smooth MotionValue + its own numeric [start, end] window.
+// useTransform is called here — inside a component — so hook count is always fixed.
 function AnimatedWord({
   word,
-  progress,
+  smooth,
+  start,
+  end,
 }: {
   word: string
-  progress: MotionValue<number>
+  smooth: MotionValue<number>
+  start: number
+  end: number
 }) {
-  // Color:
-  //  before window (< 0) → page bg (invisible)
-  //  blob zone           → matches blob bg (invisible in blob)
-  //  grey zone           → grey
-  //  white zone          → white
-  //  after window (> 1)  → page bg (invisible)
-  // Color:
-  //  before window (< 0) → invisible (page bg)
-  //  blob zone (0–0.4)   → matches blob bg (invisible in blob)
-  //  grey zone (0.4–0.7) → grey
-  //  white zone (0.7–1+) → white — stays white forever once revealed
+  // Map scroll range → 0…1 for this word, allowing values outside [0,1]
+  const progress = useTransform(smooth, [start, end], [0, 1], { clamp: false })
+
   const color = useTransform(
     progress,
-    [-0.05, 0,          0.4,       0.41,      0.72,      1       ],
+    [-0.05, 0,          0.4,       0.41,      0.72,      1          ],
     ['#0C0D0D', '#252727', '#252727', '#686a6a', '#686a6a', '#FBFFFE']
   )
-
-  // Background:
-  //  before window → page bg (no pill)
-  //  blob zone     → pill color
-  //  past blob     → page bg (stays page bg forever)
   const bg = useTransform(
     progress,
-    [-0.05, 0,          0.4,       0.41,      1       ],
+    [-0.05, 0,          0.4,       0.41,      1         ],
     ['#0C0D0D', '#252727', '#252727', '#0C0D0D', '#0C0D0D']
   )
-
-  // Border radius: pill during blob zone only, gone once grey starts
   const radius = useTransform(
     progress,
     [-0.05, 0,      0.01,    0.4,     0.41  ],
@@ -83,17 +57,16 @@ function AnimatedWord({
     <motion.span
       style={{
         display: 'inline-block',
+        verticalAlign: 'baseline',
         color,
         backgroundColor: bg,
         borderRadius: radius,
-        // Fixed — never changes — zero layout shift
-        paddingTop: '0.06em',
-        paddingBottom: '0.06em',
+        paddingTop: '0',
+        paddingBottom: '0',
         paddingLeft: '0.05em',
         paddingRight: '0.05em',
         marginRight: '0.2em',
-        verticalAlign: 'middle',
-        lineHeight: 'inherit',
+        lineHeight: 1,
       }}
     >
       {word}
@@ -103,16 +76,20 @@ function AnimatedWord({
 
 // ─── Main ──────────────────────────────────────────────────────────────────────
 const TEXT =
-  "I'm a senior computer science student with 3 years of experience building software applications across health and finance industry. These days, I'm focused on AI engineering and building products that put AI to practical use."
+  "Emmanuel Sunday is a senior computer science student with 3 years of experience building software applications across health and finance industry. These days, he's focused on AI engineering and building products that put AI to practical use."
 
 const WORDS = TEXT.split(' ')
 const TOTAL = WORDS.length
-
-// WINDOW is the fraction of scroll range that the active 3-line zone spans.
-// At any scroll position, only words whose centre falls within ±WINDOW/2 of
-// the current scroll front are "active". The rest are invisible.
-// ~3 lines ≈ about 18-20 words out of 38 total → roughly 50% of the text.
 const WINDOW = 0.5
+
+// Pre-compute static start/end bounds per word — plain data, no hooks
+const WORD_RANGES = WORDS.map((_, i) => {
+  const centre = i / (TOTAL - 1)
+  return {
+    start: Math.max(0, centre - WINDOW / 2),
+    end:   Math.min(1, centre + WINDOW / 2),
+  }
+})
 
 export default function MoreIntroduction() {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -124,28 +101,13 @@ export default function MoreIntroduction() {
 
   const smooth = useSpring(scrollYProgress, { stiffness: 80, damping: 22, mass: 0.5 })
 
-  // Per-word progress: maps scroll position to a -1…2 range for each word.
-  // Inside [0, 1] = active window. Outside = invisible.
-  const wordValues: MotionValue<number>[] = WORDS.map((_, i) => {
-    // The centre of word i in scroll-fraction space
-    const centre = i / (TOTAL - 1)
-    // The scroll range this word is "active" in
-    const start = Math.max(0, centre - WINDOW / 2)
-    const end   = Math.min(1, centre + WINDOW / 2)
-    // Map: scroll at `start` → progress 0, scroll at `end` → progress 1
-    // Scroll before start → progress < 0 (ahead)
-    // Scroll after end   → progress > 1 (behind)
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    return useTransform(smooth, [start, end], [0, 1], { clamp: false })
-  })
-
   const labelOpacity = useTransform(scrollYProgress, [0, 0.06], [0, 1])
   const labelY       = useTransform(scrollYProgress, [0, 0.06], [10, 0])
 
   return (
     <div
       ref={containerRef}
-      className='bg-brand-black px-4'
+      className='relative bg-brand-black px-4'
       style={{ minHeight: '280vh', paddingTop: '10rem', paddingBottom: '10rem' }}
     >
       <div
@@ -182,7 +144,13 @@ export default function MoreIntroduction() {
           style={{ lineHeight: 1.3 }}
         >
           {WORDS.map((word, i) => (
-            <AnimatedWord key={i} word={word} progress={wordValues[i]} />
+            <AnimatedWord
+              key={i}
+              word={word}
+              smooth={smooth}
+              start={WORD_RANGES[i].start}
+              end={WORD_RANGES[i].end}
+            />
           ))}
         </div>
 
