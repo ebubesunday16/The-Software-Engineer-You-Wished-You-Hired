@@ -1,9 +1,7 @@
 'use client'
 import { Hashtag, YellowPattern } from '@/assets/svg'
 import { useRef } from 'react'
-import { motion, useScroll, useTransform, useSpring } from 'motion/react'
-
-const SNAP_SPRING = { stiffness: 420, damping: 34, mass: 0.7 }
+import { motion, useScroll, useTransform } from 'motion/react'
 
 const TheThingBuilding = () => {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -13,21 +11,18 @@ const TheThingBuilding = () => {
     offset: ['start end', 'end end'],
   })
 
-  const rawY = useTransform(
+  const y = useTransform(
     scrollYProgress,
-    [0,   0.35, 0.55],
-    [200, 60,   0]
+    [0,    0.20,  0.35, 0.45, 0.55],
+    [200,  160,   80,   20,   0]
   )
-  const y = useSpring(rawY, SNAP_SPRING)
 
-  const rawMobileRadius = useTransform(
+  const mobileRadius = useTransform(
     scrollYProgress,
-    [0.35, 0.55],
-    [36,   0]
+    [0.35, 0.45, 0.55],
+    [36,   18,   0]
   )
-  const mobileRadius = useSpring(rawMobileRadius, SNAP_SPRING)
 
-  // Exit overlay
   const { scrollYProgress: exitProgress } = useScroll({
     target: containerRef,
     offset: ['end end', 'end start'],
@@ -35,7 +30,7 @@ const TheThingBuilding = () => {
   const overlayOpacity = useTransform(exitProgress, [0, 0.6], [0, 1])
 
   return (
-    <div ref={containerRef} className='h-[280vh]'>
+    <div ref={containerRef} className='h-[180vh]'>
 
       <div className='h-screen sticky top-0 overflow-hidden flex flex-col justify-end lg:justify-center lg:py-10'>
 
@@ -60,7 +55,6 @@ const TheThingBuilding = () => {
                 </div>
               </div>
             </div>
-            {/* Exit overlay */}
             <motion.div
               className='absolute inset-0 z-20 pointer-events-none'
               style={{ backgroundColor: '#0C0D0D', opacity: overlayOpacity }}
@@ -69,7 +63,7 @@ const TheThingBuilding = () => {
 
           {/* Desktop card */}
           <div
-            className='hidden lg:flex relative overflow-hidden w-full flex-col items-center justify-center gap-y-8'
+            className='hidden lg:flex relative overflow-hidden w-full flex-col'
             style={{ borderRadius: 36, height: 'calc(100dvh - 80px)', backgroundColor: '#FFBC42' }}
           >
             <YellowPattern className='absolute inset-0 w-full h-full' preserveAspectRatio='xMidYMid slice' />
@@ -86,7 +80,6 @@ const TheThingBuilding = () => {
                 </div>
               </div>
             </div>
-            {/* Exit overlay */}
             <motion.div
               className='absolute inset-0 z-20 pointer-events-none'
               style={{ backgroundColor: '#0C0D0D', opacity: overlayOpacity }}

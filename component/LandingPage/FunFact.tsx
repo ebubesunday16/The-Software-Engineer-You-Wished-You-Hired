@@ -1,16 +1,21 @@
 'use client'
 import { BluePattern, Hashtag } from '@/assets/svg'
 import { useRef } from 'react'
-import { motion, useScroll, useTransform, useSpring } from 'motion/react'
+import { motion, useScroll, useTransform } from 'motion/react'
 
-// Slow drift: 0.00 → 0.35  (200px → 60px)
-// Fast snap:  0.35 → 0.55  (60px → 0)
-// Dwell:      0.55 → 1.00
+// No springs — pure scroll-driven transforms to avoid jitter.
+// "Fast snap" feel comes from easing: slow drift covers a large progress range
+// for a small distance, snap covers a small range for the full distance.
 //
-// Mobile:  no margin, radius crushes to 0 when flush, card fills edge-to-edge
-// Desktop: py-10 margin, radius holds at 36 all the way through
-
-const SNAP_SPRING = { stiffness: 420, damping: 34, mass: 0.7 }
+// Y keyframes: ease-in shape approximated with extra stops
+//   0.00 → 200px   (card below viewport)
+//   0.20 → 160px   slow drift starts
+//   0.35 → 80px    still drifting
+//   0.45 → 20px    accelerating
+//   0.55 → 0px     settled
+//
+// Mobile radius: 36 → 0 over same snap window
+// Exit overlay:  0 → 1 as section scrolls out
 
 const FunFact = () => {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -20,22 +25,21 @@ const FunFact = () => {
     offset: ['start end', 'end end'],
   })
 
-  const rawY = useTransform(
+  // Y — no spring, pure eased keyframes
+  const y = useTransform(
     scrollYProgress,
-    [0,   0.35, 0.55],
-    [200, 60,   0]
+    [0,    0.20,  0.35, 0.45, 0.55],
+    [200,  160,   80,   20,   0]
   )
-  const y = useSpring(rawY, SNAP_SPRING)
 
-  // Mobile only: radius crushes as card snaps into place
-  const rawMobileRadius = useTransform(
+  // Mobile radius — crushes in sync with snap
+  const mobileRadius = useTransform(
     scrollYProgress,
-    [0.35, 0.55],
-    [36,   0]
+    [0.35, 0.45, 0.55],
+    [36,   18,   0]
   )
-  const mobileRadius = useSpring(rawMobileRadius, SNAP_SPRING)
 
-  // Exit overlay: fades to brand-black as section scrolls out
+  // Exit overlay
   const { scrollYProgress: exitProgress } = useScroll({
     target: containerRef,
     offset: ['end end', 'end start'],
@@ -43,15 +47,13 @@ const FunFact = () => {
   const overlayOpacity = useTransform(exitProgress, [0, 0.6], [0, 1])
 
   return (
-    <div ref={containerRef} className='h-[280vh]'>
+    <div ref={containerRef} className='h-[180vh]'>
 
-      {/* Mobile: justify-end, card anchored to bottom, bleeds edge-to-edge     */}
-      {/* Desktop: justify-center + py-10 so card floats with breathing room     */}
       <div className='h-screen sticky top-0 overflow-hidden flex flex-col justify-end lg:justify-center lg:py-10'>
 
         <motion.div className='w-full max-w-[1100px] mx-auto' style={{ y }}>
 
-          {/* Mobile card — radius crushes to 0 when flush */}
+          {/* Mobile card */}
           <motion.div
             className='lg:hidden relative overflow-hidden bg-primary w-full min-h-dvh'
             style={{ borderRadius: mobileRadius }}
@@ -70,16 +72,15 @@ const FunFact = () => {
                 </div>
               </div>
             </div>
-            {/* Exit overlay */}
             <motion.div
               className='absolute inset-0 z-20 pointer-events-none'
               style={{ backgroundColor: '#0C0D0D', opacity: overlayOpacity }}
             />
           </motion.div>
 
-          {/* Desktop card — radius stays at 36, height capped to respect py-10 margin */}
+          {/* Desktop card */}
           <div
-            className='hidden lg:flex relative overflow-hidden bg-primary w-full flex-col items-center justify-center gap-y-8'
+            className='hidden lg:flex relative overflow-hidden bg-primary w-full flex-col'
             style={{ borderRadius: 36, height: 'calc(100dvh - 80px)' }}
           >
             <BluePattern className='absolute inset-0 w-full h-full' preserveAspectRatio='xMidYMid slice' />
@@ -96,7 +97,6 @@ const FunFact = () => {
                 </div>
               </div>
             </div>
-            {/* Exit overlay */}
             <motion.div
               className='absolute inset-0 z-20 pointer-events-none'
               style={{ backgroundColor: '#0C0D0D', opacity: overlayOpacity }}
