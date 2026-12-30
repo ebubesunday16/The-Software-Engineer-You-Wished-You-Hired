@@ -304,7 +304,7 @@ const ZoomZoom = () => {
               style={{ opacity: headlineOpacity }}
             >
               The product Engineer<br />
-              you <span className='text-yellow'>wish</span> you hired
+              you <span className='text-[#8c8c8c]'>wish</span> you hired
             </motion.p>
             <div style={{ width: iconSizeStr, height: iconSizeStr }} className='opacity-0' aria-hidden />
           </div>
