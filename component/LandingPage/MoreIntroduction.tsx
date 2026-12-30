@@ -111,7 +111,7 @@ export default function MoreIntroduction() {
       style={{ minHeight: '280vh', paddingTop: '10rem', paddingBottom: '10rem' }}
     >
       <div
-        className='sticky max-w-[1200px] mx-auto flex flex-col items-center gap-y-14 sm:gap-y-16 lg:gap-y-20'
+        className='sticky max-w-[1100px] mx-auto flex flex-col items-center gap-y-14 sm:gap-y-16 lg:gap-y-20'
         style={{ top: '15vh' }}
       >
 
@@ -140,7 +140,7 @@ export default function MoreIntroduction() {
 
         {/* ── Scroll-driven word reveal ──────────────────────────────────── */}
         <div
-          className='font-bold text-[24px] sm:text-[36px] lg:text-[52px] max-w-[1142px] w-full'
+          className='font-bold text-[24px] sm:text-[36px] lg:text-[52px] w-full'
           style={{ lineHeight: 1.3 }}
         >
           {WORDS.map((word, i) => (

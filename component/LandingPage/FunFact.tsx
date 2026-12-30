@@ -3,8 +3,8 @@ import { BluePattern, Hashtag } from '@/assets/svg'
 
 const FunFact = () => {
   return (
-    <div className='bg-brand-black pt-56 pb-16 overflow-hidden'>
-      <div className='px-4 sm:px-8 lg:px-12 max-w-[1200px] mx-auto'>
+    <div className='pt-56 pb-16'>
+      <div className='max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-0'>
         <div className='relative overflow-hidden bg-primary w-full rounded-[36px]'>
 
           {/* Blue pattern */}

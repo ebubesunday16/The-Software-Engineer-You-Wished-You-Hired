@@ -112,7 +112,7 @@ const Introduction = () => {
 
   return (
     <div ref={pageRef} className='bg-brand-black py-16 sm:py-20 lg:py-24 px-4' id='introduction'>
-      <div className='max-w-[1200px] mx-auto flex flex-col items-center gap-y-16 sm:gap-y-20 lg:gap-y-36'>
+      <div className='max-w-[1100px] mx-auto flex flex-col items-center gap-y-16 sm:gap-y-20 lg:gap-y-36'>
 
         {/* Label */}
         <div className='flex flex-row items-center gap-[15px]'>

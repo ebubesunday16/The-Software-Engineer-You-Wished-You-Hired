@@ -3,8 +3,8 @@ import { Hashtag, PinkPattern } from '@/assets/svg'
 
 const TheThingBuilding = () => {
   return (
-    <div className='bg-brand-black pt-16 pb-16 overflow-hidden'>
-      <div className='px-4 sm:px-8 lg:px-12 max-w-[1200px] mx-auto'>
+    <div className='pt-16 pb-16'>
+      <div className='px-4 sm:px-6 lg:px-0 max-w-[1100px] mx-auto'>
         <div
           className='relative overflow-hidden w-full rounded-[36px]'
           style={{ backgroundColor: '#EBA0A2' }}
@@ -21,7 +21,7 @@ const TheThingBuilding = () => {
 
             <div className='text-center'>
               <p className='font-semibold text-sm sm:text-base text-black leading-snug'>
-                The thing about building:<br />
+                Here's a fun fact:<br />
                 Making it scalable is the actual job
               </p>
             </div>
