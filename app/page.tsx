@@ -1,6 +1,7 @@
 import FeaturedProject from '@/component/LandingPage/FeaturedProject'
 import Finally from '@/component/LandingPage/Finally'
 import FunFact from '@/component/LandingPage/FunFact'
+import GGECLProject from '@/component/LandingPage/GGECLProject'
 import IdeliverProject from '@/component/LandingPage/IdeliverProject'
 import Introduction from '@/component/LandingPage/Introduction'
 import IntroLabel from '@/component/LandingPage/IntroLabel'
@@ -30,17 +31,11 @@ const Page = () => {
         <MoreIntroduction />
       </IntroLabel>
       <div className='h-24 sm:h-32 lg:h-40' />
+      <GGECLProject />
+      <div className='h-24 sm:h-32 lg:h-40' />
       <TheThingBuilding />
       <div className='h-24 sm:h-32 lg:h-40' />
-      <IntroLabel sections={[
-        { label: 'SOAPNotes' },
-        { label: 'AgroTrack', at: 0.5 },
-      ]}>
-        <FeaturedProject />
-        <ThirdFeaturedProject />
-      </IntroLabel>
-      <div className='h-24 sm:h-32 lg:h-40' />
-      <Stack />
+      
       <Finally />
     </div>
   )
