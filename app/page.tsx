@@ -4,6 +4,7 @@ import FunFact from '@/component/LandingPage/FunFact'
 import IdeliverProject from '@/component/LandingPage/IdeliverProject'
 import Introduction from '@/component/LandingPage/Introduction'
 import IntroLabel from '@/component/LandingPage/IntroLabel'
+import JhinxpayProject from '@/component/LandingPage/JhinxpayProject'
 import MoreIntroduction from '@/component/LandingPage/MoreIntroduction'
 import Stack from '@/component/LandingPage/Stack'
 import TheThingBuilding from '@/component/LandingPage/TheThingBuilding'
@@ -19,11 +20,13 @@ const Page = () => {
       <div className='h-24 sm:h-32 lg:h-40' />
       <IntroLabel sections={[
         { label: 'Introduction' },
-        { label: 'Some of my work', at: 0.2 },
-        { label: 'More', at: 0.65 },
+        { label: 'Some of my work', at: 0.15 },
+        { label: 'More work', at: 0.45 },
+        { label: 'More', at: 0.75 },
       ]}>
         <Introduction />
         <IdeliverProject />
+        <JhinxpayProject />
         <MoreIntroduction />
       </IntroLabel>
       <div className='h-24 sm:h-32 lg:h-40' />

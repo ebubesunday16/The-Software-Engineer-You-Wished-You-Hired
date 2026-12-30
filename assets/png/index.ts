@@ -44,6 +44,16 @@ import SMIdeliverProject2 from './ideliver-project-sm-2.png'
 import SMIdeliverProject3 from './ideliver-project-sm-3.png'
 import SMIdeliverProject4 from './ideliver-project-sm-4.png'
 
+import JhinxpayProject1 from './jhinxpay-project-1.png'
+import JhinxpayProject2 from './jhinxpay-project-2.png'
+import JhinxpayProject3 from './jhinxpay-project-3.png'
+import JhinxpayProject4 from './jhinxpay-project-4.png'
+
+import SMJhinxpayProject from './jhinxpay-project-sm.png'
+import SMJhinxpayProject2 from './jhinxpay-project-sm-2.png'
+import SMJhinxpayProject3 from './jhinxpay-project-sm-3.png'
+import SMJhinxpayProject4 from './jhinxpay-project-sm-4.png'
+
 import FinalMe from './FinalMe.png'
 import Zoom from './zoomzoom.png'
 import Emann from './Emann.png'
@@ -100,5 +110,15 @@ export const Images = {
     SMIdeliverProject2,
     SMIdeliverProject3,
     SMIdeliverProject4,
+
+    JhinxpayProject1,
+    JhinxpayProject2,
+    JhinxpayProject3,
+    JhinxpayProject4,
+
+    SMJhinxpayProject,
+    SMJhinxpayProject2,
+    SMJhinxpayProject3,
+    SMJhinxpayProject4,
 }
 
