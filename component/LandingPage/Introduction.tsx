@@ -114,36 +114,6 @@ const Introduction = () => {
     <div ref={pageRef} className='bg-brand-black py-16 sm:py-20 lg:py-24 px-4' id='introduction'>
       <div className='max-w-[1100px] mx-auto flex flex-col items-center gap-y-16 sm:gap-y-20 lg:gap-y-36'>
 
-        {/* Label */}
-        <div className='flex flex-row items-center gap-[15px]'>
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={isInView ? { opacity: 1, scale: [0.95, 1.05, 1] } : { opacity: 0 }}
-            transition={{ duration: 0.3, ease: 'easeOut' }}
-            className='flex items-center justify-center leading-none'
-          >
-            <span className='flex sm:hidden'>
-              <TrapeziumBadge fill='#FBFFFE' w={28} h={24}>
-                <span style={{ fontWeight: 700, fontSize: 10, color: '#0C0D0D' }}>1</span>
-              </TrapeziumBadge>
-            </span>
-            <span className='hidden sm:flex'>
-              <TrapeziumBadge fill='#FBFFFE' w={41} h={36}>
-                <span style={{ fontWeight: 700, fontSize: 14, color: '#0C0D0D' }}>1</span>
-              </TrapeziumBadge>
-            </span>
-          </motion.div>
-          <motion.div
-            initial={{ opacity: 0, x: -8 }}
-            animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: -8 }}
-            transition={{ duration: 0.4, delay: 0.3 }}
-          >
-            <div className='inline-flex items-center font-semibold text-[10px] sm:text-xs text-[#FBFFFE] py-1 px-2 sm:py-1.5 sm:px-2.5 rounded-[12px] whitespace-nowrap' style={{ outline: '1px solid #FBFFFE' }}>
-              Introduction
-            </div>
-          </motion.div>
-        </div>
-
         {/* Grid */}
         <div className='w-full flex flex-col sm:grid sm:grid-cols-2 gap-y-8 sm:gap-x-[95px]'>
 

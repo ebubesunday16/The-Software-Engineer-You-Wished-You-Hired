@@ -3,6 +3,7 @@ import ReadingExperience from '@/component/LandingPage/FeaturedProject'
 import Finally from '@/component/LandingPage/Finally'
 import FunFact from '@/component/LandingPage/FunFact'
 import Introduction from '@/component/LandingPage/Introduction'
+import IntroLabel from '@/component/LandingPage/IntroLabel'
 import MoreIntroduction from '@/component/LandingPage/MoreIntroduction'
 import SecondFeaturedProject from '@/component/LandingPage/SecondFeaturedProject'
 import Stack from '@/component/LandingPage/Stack'
@@ -16,9 +17,11 @@ const Page = () => {
     <div>
       <ZoomZoom />
       <FunFact />
-      <Introduction />
+      <IntroLabel>
+        <Introduction />
+        <MoreIntroduction />
+      </IntroLabel>
       <TheThingBuilding />
-      <MoreIntroduction />
       <FeaturedProject />
       <SecondFeaturedProject />
       <ThirdFeaturedProject />

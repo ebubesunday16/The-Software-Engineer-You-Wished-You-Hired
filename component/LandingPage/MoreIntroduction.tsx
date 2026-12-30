@@ -2,24 +2,6 @@
 import { useRef } from 'react'
 import { motion, useScroll, useTransform, useSpring, MotionValue } from 'motion/react'
 
-// ─── Trapezium badge ───────────────────────────────────────────────────────────
-const TrapeziumBadge = ({
-  fill, w, h, children,
-}: {
-  fill: string; w: number; h: number; children: React.ReactNode
-}) => (
-  <span style={{ position: 'relative', display: 'inline-block', width: w, height: h, flexShrink: 0 }}>
-    <svg viewBox='0 0 180 176' fill='none' xmlns='http://www.w3.org/2000/svg'
-      style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}
-      preserveAspectRatio='none'>
-      <path d='M0 18C0 8.05887 8.05887 0 18 0L130.717 0C137.844 0 144.301 4.20612 147.181 10.7261L177.804 80.0417C179.841 84.6522 179.851 89.9054 177.833 94.5239L147.159 164.708C144.294 171.264 137.819 175.5 130.666 175.5H18C8.05886 175.5 0 167.441 0 157.5V18Z' fill={fill} />
-    </svg>
-    <span style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: '73%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      {children}
-    </span>
-  </span>
-)
-
 // ─── AnimatedWord ──────────────────────────────────────────────────────────────
 // Receives the shared smooth MotionValue + its own numeric [start, end] window.
 // useTransform is called here — inside a component — so hook count is always fixed.
@@ -101,9 +83,6 @@ export default function MoreIntroduction() {
 
   const smooth = useSpring(scrollYProgress, { stiffness: 80, damping: 22, mass: 0.5 })
 
-  const labelOpacity = useTransform(scrollYProgress, [0, 0.06], [0, 1])
-  const labelY       = useTransform(scrollYProgress, [0, 0.06], [10, 0])
-
   return (
     <div
       ref={containerRef}
@@ -111,32 +90,9 @@ export default function MoreIntroduction() {
       style={{ minHeight: '280vh', paddingTop: '10rem', paddingBottom: '10rem' }}
     >
       <div
-        className='sticky max-w-[1100px] mx-auto flex flex-col items-center gap-y-14 sm:gap-y-16 lg:gap-y-20'
+        className='sticky max-w-[1100px] mx-auto'
         style={{ top: '15vh' }}
       >
-
-        {/* ── Label ─────────────────────────────────────────────────────── */}
-        <motion.div
-          className='flex flex-row items-center gap-[15px]'
-          style={{ opacity: labelOpacity, y: labelY }}
-        >
-          <span className='flex sm:hidden'>
-            <TrapeziumBadge fill='#FBFFFE' w={28} h={24}>
-              <span style={{ fontWeight: 700, fontSize: 10, color: '#0C0D0D' }}>2</span>
-            </TrapeziumBadge>
-          </span>
-          <span className='hidden sm:flex'>
-            <TrapeziumBadge fill='#FBFFFE' w={41} h={36}>
-              <span style={{ fontWeight: 700, fontSize: 14, color: '#0C0D0D' }}>2</span>
-            </TrapeziumBadge>
-          </span>
-          <div
-            className='inline-flex items-center font-semibold text-[10px] sm:text-xs text-brand-white py-1 px-2 sm:py-1.5 sm:px-2.5 rounded-[12px] whitespace-nowrap'
-            style={{ outline: '1px solid #FBFFFE' }}
-          >
-            More Introduction
-          </div>
-        </motion.div>
 
         {/* ── Scroll-driven word reveal ──────────────────────────────────── */}
         <div
