@@ -35,15 +35,15 @@ const Introduction = () => {
 
         {/* Label */}
         <div className='flex flex-row items-center gap-[15px]'>
-          <motion.div initial={{ opacity: 0 }} animate={isInView ? { opacity: 1, scale: [0.95, 1.05, 1] } : { opacity: 0 }} transition={{ duration: 0.3, ease: 'easeOut' }}>
+          <motion.div initial={{ opacity: 0 }} animate={isInView ? { opacity: 1, scale: [0.95, 1.05, 1] } : { opacity: 0 }} transition={{ duration: 0.3, ease: 'easeOut' }} className='flex items-center justify-center leading-none'>
             {/* Single badge — smaller on mobile, larger on sm+ */}
-            <span className='block sm:hidden'>
-              <TrapeziumBadge fill='#D64045' w={28} h={24}>
+            <span className='flex sm:hidden'>
+              <TrapeziumBadge fill='#FBFFFE' w={28} h={24}>
                 <span style={{ fontWeight: 700, fontSize: 10, color: '#0C0D0D' }}>1</span>
               </TrapeziumBadge>
             </span>
-            <span className='hidden sm:block'>
-              <TrapeziumBadge fill='#D64045' w={41} h={36}>
+            <span className='hidden sm:flex'>
+              <TrapeziumBadge fill='#FBFFFE' w={41} h={36}>
                 <span style={{ fontWeight: 700, fontSize: 14, color: '#0C0D0D' }}>1</span>
               </TrapeziumBadge>
             </span>
@@ -88,7 +88,7 @@ const Introduction = () => {
                   <DiamondsFour />
                 </TrapeziumBadge>
               </span>
-              I&apos;m Emmanuel Sunday, my job is quirky
+              I&apos;m Emmanuel Sunday, my job is the product.
             </h1>
             <p className='text-[#FDF9F0] text-xs sm:text-sm lg:text-base' style={{ lineHeight: 1.6, maxWidth: 462 }}>
               I&apos;m really just the guy who ensures the gap between what customers want in a product
