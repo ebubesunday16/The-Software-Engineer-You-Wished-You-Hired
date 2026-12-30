@@ -1,5 +1,5 @@
 'use client'
-import { Hashtag, PinkPattern } from '@/assets/svg'
+import { Hashtag, YellowPattern } from '@/assets/svg'
 
 const TheThingBuilding = () => {
   return (
@@ -7,11 +7,11 @@ const TheThingBuilding = () => {
       <div className='px-4 sm:px-6 lg:px-0 max-w-[1100px] mx-auto'>
         <div
           className='relative overflow-hidden w-full rounded-[36px]'
-          style={{ backgroundColor: '#EBA0A2' }}
+          style={{ backgroundColor: '#FFBC42' }}
         >
 
-          {/* Pink pattern */}
-          <PinkPattern
+          {/* Yellow pattern */}
+          <YellowPattern
             className='absolute inset-0 w-full h-full'
             preserveAspectRatio='xMidYMid slice'
           />
@@ -31,7 +31,7 @@ const TheThingBuilding = () => {
             </p>
 
             <div className='w-full flex justify-end'>
-              <div className='flex items-center justify-center w-[72px] h-[72px] sm:w-[120px] sm:h-[120px] lg:w-[176px] lg:h-[176px] bg-secondary rounded-full border border-[#242525]'>
+              <div className='flex items-center justify-center w-[72px] h-[72px] sm:w-[120px] sm:h-[120px] lg:w-[176px] lg:h-[176px] bg-yellow rounded-full border border-[#242525]'>
                 <Hashtag className='w-[48px] h-[48px] sm:w-[80px] sm:h-[80px] lg:w-[116px] lg:h-[116px] [&_path]:fill-[#141414] [&_rect]:fill-[#141414]' />
               </div>
             </div>
