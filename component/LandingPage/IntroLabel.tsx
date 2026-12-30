@@ -31,10 +31,12 @@ interface Section {
 interface IntroLabelProps {
   children: React.ReactNode
   sections: Section[]
+  /** Badge number to start counting from. Defaults to 1. */
+  startCount?: number
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
-export default function IntroLabel({ children, sections }: IntroLabelProps) {
+export default function IntroLabel({ children, sections, startCount = 1 }: IntroLabelProps) {
   const wrapperRef = useRef<HTMLDivElement>(null)
 
   const { scrollYProgress } = useScroll({
@@ -122,12 +124,12 @@ export default function IntroLabel({ children, sections }: IntroLabelProps) {
                 >
                   <span className='flex sm:hidden'>
                     <TrapeziumBadge fill='#FBFFFE' w={28} h={24}>
-                      <span style={{ fontWeight: 700, fontSize: 10, color: '#0C0D0D' }}>{i + 1}</span>
+                      <span style={{ fontWeight: 700, fontSize: 10, color: '#0C0D0D' }}>{startCount + i}</span>
                     </TrapeziumBadge>
                   </span>
                   <span className='hidden sm:flex'>
                     <TrapeziumBadge fill='#FBFFFE' w={41} h={36}>
-                      <span style={{ fontWeight: 700, fontSize: 14, color: '#0C0D0D' }}>{i + 1}</span>
+                      <span style={{ fontWeight: 700, fontSize: 14, color: '#0C0D0D' }}>{startCount + i}</span>
                     </TrapeziumBadge>
                   </span>
                 </motion.span>

@@ -31,7 +31,9 @@ const Page = () => {
         <MoreIntroduction />
       </IntroLabel>
       <div className='h-24 sm:h-32 lg:h-40' />
-      <GGECLProject />
+      <IntroLabel sections={[{ label: 'More of my work' }]} startCount={5}>
+        <GGECLProject />
+      </IntroLabel>
       <div className='h-24 sm:h-32 lg:h-40' />
       <TheThingBuilding />
       <div className='h-24 sm:h-32 lg:h-40' />
