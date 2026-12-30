@@ -1,16 +1,14 @@
 import FeaturedProject from '@/component/LandingPage/FeaturedProject'
-import ReadingExperience from '@/component/LandingPage/FeaturedProject'
 import Finally from '@/component/LandingPage/Finally'
 import FunFact from '@/component/LandingPage/FunFact'
+import IdeliverProject from '@/component/LandingPage/IdeliverProject'
 import Introduction from '@/component/LandingPage/Introduction'
 import IntroLabel from '@/component/LandingPage/IntroLabel'
 import MoreIntroduction from '@/component/LandingPage/MoreIntroduction'
-import SecondFeaturedProject from '@/component/LandingPage/SecondFeaturedProject'
 import Stack from '@/component/LandingPage/Stack'
 import TheThingBuilding from '@/component/LandingPage/TheThingBuilding'
 import ThirdFeaturedProject from '@/component/LandingPage/ThirdFeaturedProject'
 import ZoomZoom from '@/component/LandingPage/ZoomZoom'
-import React from 'react'
 
 const Page = () => {
   return (
@@ -19,22 +17,28 @@ const Page = () => {
       <div className='h-24 sm:h-32 lg:h-40' />
       <FunFact />
       <div className='h-24 sm:h-32 lg:h-40' />
-      <IntroLabel>
+      <IntroLabel sections={[
+        { label: 'Introduction' },
+        { label: 'Some of my work', at: 0.2 },
+        { label: 'More', at: 0.65 },
+      ]}>
         <Introduction />
+        <IdeliverProject />
         <MoreIntroduction />
       </IntroLabel>
       <div className='h-24 sm:h-32 lg:h-40' />
       <TheThingBuilding />
       <div className='h-24 sm:h-32 lg:h-40' />
-      <FeaturedProject />
-      <div className='h-24 sm:h-32 lg:h-40' />
-      <SecondFeaturedProject />
-      <div className='h-24 sm:h-32 lg:h-40' />
-      <ThirdFeaturedProject />
+      <IntroLabel sections={[
+        { label: 'SOAPNotes' },
+        { label: 'AgroTrack', at: 0.5 },
+      ]}>
+        <FeaturedProject />
+        <ThirdFeaturedProject />
+      </IntroLabel>
       <div className='h-24 sm:h-32 lg:h-40' />
       <Stack />
       <Finally />
-      {/* <ReadingExperience /> */}
     </div>
   )
 }

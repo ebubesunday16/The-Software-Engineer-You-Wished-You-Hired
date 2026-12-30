@@ -20,15 +20,26 @@ const TrapeziumBadge = ({
   </span>
 )
 
+// ─── Types ─────────────────────────────────────────────────────────────────────
+interface Section {
+  label: string
+  /** 0–1 fraction of the wrapper's total scroll at which this section becomes active.
+   *  Defaults to evenly distributed if omitted. */
+  at?: number
+}
+
+interface IntroLabelProps {
+  children: React.ReactNode
+  sections: Section[]
+}
+
 // ─── Component ────────────────────────────────────────────────────────────────
-// Wraps both Introduction + MoreIntroduction sections.
-// Tracks scroll across the combined span and cross-fades the label.
-export default function IntroLabel({ children }: { children: React.ReactNode }) {
+export default function IntroLabel({ children, sections }: IntroLabelProps) {
   const wrapperRef = useRef<HTMLDivElement>(null)
 
   const { scrollYProgress } = useScroll({
     target: wrapperRef,
-    offset: ['start 0.9', 'end 0.1'],
+    offset: ['start 0.5', 'end 0.1'],
   })
 
   const smooth = useSpring(scrollYProgress, { stiffness: 80, damping: 22, mass: 0.5 })
@@ -37,97 +48,120 @@ export default function IntroLabel({ children }: { children: React.ReactNode }) 
   const labelOpacity = useTransform(smooth, [0, 0.04], [0, 1])
   const labelY       = useTransform(smooth, [0, 0.04], [10, 0])
 
-  // Introduction section occupies roughly the first 25% of the combined scroll
-  // (Introduction is ~1 screen tall, MoreIntroduction is ~2.8× screens tall)
-  // Transition happens around 0.22–0.28 of combined progress
-  const SWAP_START = 0.22
-  const SWAP_END   = 0.28
+  // Compute swap thresholds for each section transition
+  // Each threshold is the midpoint between adjacent section activation points
+  const count = sections.length
+  const activationPoints = sections.map((s, i) =>
+    s.at !== undefined ? s.at : i / count
+  )
 
-  // "Introduction" fades out, "More Introduction" fades in
-  const intro1Opacity = useTransform(smooth, [SWAP_START, SWAP_END], [1, 0])
-  const intro1Y       = useTransform(smooth, [SWAP_START, SWAP_END], [0, -8])
-  const intro2Opacity = useTransform(smooth, [SWAP_START, SWAP_END], [0, 1])
-  const intro2Y       = useTransform(smooth, [SWAP_START, SWAP_END], [8, 0])
+  // For each section, build opacity/y transforms
+  // A section is fully visible between its activation and the next section's activation
+  const FADE = 0.04 // duration of cross-fade in scroll-progress units
 
-  // Badge number flips the same way
-  const num1Opacity = useTransform(smooth, [SWAP_START, SWAP_END], [1, 0])
-  const num1Y       = useTransform(smooth, [SWAP_START, SWAP_END], [0, -6])
-  const num2Opacity = useTransform(smooth, [SWAP_START, SWAP_END], [0, 1])
-  const num2Y       = useTransform(smooth, [SWAP_START, SWAP_END], [6, 0])
+  const sectionTransforms = activationPoints.map((start, i) => {
+    const end = activationPoints[i + 1] ?? 1
+
+    const opacity = useTransform(
+      smooth,
+      i === 0
+        ? [start, start + FADE, end - FADE, end]
+        : [start - FADE, start, end - FADE, end],
+      i === 0
+        ? [1, 1, 1, 0]
+        : [0, 1, 1, i === count - 1 ? 1 : 0]
+    )
+    const y = useTransform(
+      smooth,
+      i === 0
+        ? [end - FADE, end]
+        : [start - FADE, start],
+      i === 0 ? [0, -8] : [8, 0]
+    )
+    const numOpacity = opacity
+    const numY = y
+
+    return { opacity, y, numOpacity, numY }
+  })
 
   return (
     <div ref={wrapperRef} className='relative'>
 
       {/* ── Sticky label ──────────────────────────────────────────────────── */}
       <motion.div
-        className='sticky z-20 flex justify-center pointer-events-none'
-        style={{ top: '2rem', opacity: labelOpacity, y: labelY }}
+        className='sticky z-40 pointer-events-none py-5'
+        style={{
+          top: 0,
+          opacity: labelOpacity,
+          y: labelY,
+          position: 'sticky',
+          left: 0,
+          width: '100vw',
+          marginLeft: 'calc(-50vw + 50%)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
       >
         <div className='flex flex-row items-center gap-[15px]'>
 
-          {/* Badge — stacked so 1 and 2 overlap and cross-fade */}
+          {/* Badge — all stacked, cross-fade between sections */}
           <div style={{ position: 'relative' }} className='flex items-center justify-center leading-none'>
-
-            {/* Badge 1 */}
-            <motion.span
-              className='flex'
-              style={{ opacity: num1Opacity, y: num1Y, position: 'absolute' }}
-            >
-              <span className='flex sm:hidden'>
-                <TrapeziumBadge fill='#FBFFFE' w={28} h={24}>
-                  <span style={{ fontWeight: 700, fontSize: 10, color: '#0C0D0D' }}>1</span>
-                </TrapeziumBadge>
-              </span>
-              <span className='hidden sm:flex'>
-                <TrapeziumBadge fill='#FBFFFE' w={41} h={36}>
-                  <span style={{ fontWeight: 700, fontSize: 14, color: '#0C0D0D' }}>1</span>
-                </TrapeziumBadge>
-              </span>
-            </motion.span>
-
-            {/* Badge 2 — same size so the container doesn't jump */}
-            <motion.span
-              className='flex'
-              style={{ opacity: num2Opacity, y: num2Y }}
-            >
-              <span className='flex sm:hidden'>
-                <TrapeziumBadge fill='#FBFFFE' w={28} h={24}>
-                  <span style={{ fontWeight: 700, fontSize: 10, color: '#0C0D0D' }}>2</span>
-                </TrapeziumBadge>
-              </span>
-              <span className='hidden sm:flex'>
-                <TrapeziumBadge fill='#FBFFFE' w={41} h={36}>
-                  <span style={{ fontWeight: 700, fontSize: 14, color: '#0C0D0D' }}>2</span>
-                </TrapeziumBadge>
-              </span>
-            </motion.span>
-
+            {sections.map((_, i) => {
+              const { numOpacity, numY } = sectionTransforms[i]
+              const isLast = i === count - 1
+              return (
+                <motion.span
+                  key={i}
+                  className='flex'
+                  style={{
+                    opacity: numOpacity,
+                    y: numY,
+                    position: isLast ? 'relative' : 'absolute',
+                  }}
+                >
+                  <span className='flex sm:hidden'>
+                    <TrapeziumBadge fill='#FBFFFE' w={28} h={24}>
+                      <span style={{ fontWeight: 700, fontSize: 10, color: '#0C0D0D' }}>{i + 1}</span>
+                    </TrapeziumBadge>
+                  </span>
+                  <span className='hidden sm:flex'>
+                    <TrapeziumBadge fill='#FBFFFE' w={41} h={36}>
+                      <span style={{ fontWeight: 700, fontSize: 14, color: '#0C0D0D' }}>{i + 1}</span>
+                    </TrapeziumBadge>
+                  </span>
+                </motion.span>
+              )
+            })}
           </div>
 
           {/* Text pill — stacked the same way */}
           <div style={{ position: 'relative' }}>
-
-            <motion.div
-              style={{ opacity: intro1Opacity, y: intro1Y, position: 'absolute', whiteSpace: 'nowrap' }}
-            >
-              <div className='inline-flex items-center font-semibold text-[10px] sm:text-xs text-[#FBFFFE] py-1 px-2 sm:py-1.5 sm:px-2.5 rounded-[12px] whitespace-nowrap' style={{ outline: '1px solid #FBFFFE' }}>
-                Introduction
-              </div>
-            </motion.div>
-
-            <motion.div
-              style={{ opacity: intro2Opacity, y: intro2Y, whiteSpace: 'nowrap' }}
-            >
-              <div className='inline-flex items-center font-semibold text-[10px] sm:text-xs text-[#FBFFFE] py-1 px-2 sm:py-1.5 sm:px-2.5 rounded-[12px] whitespace-nowrap' style={{ outline: '1px solid #FBFFFE' }}>
-                More Introduction
-              </div>
-            </motion.div>
-
+            {sections.map((section, i) => {
+              const { opacity, y } = sectionTransforms[i]
+              const isLast = i === count - 1
+              return (
+                <motion.div
+                  key={i}
+                  style={{
+                    opacity,
+                    y,
+                    whiteSpace: 'nowrap',
+                    position: isLast ? 'relative' : 'absolute',
+                  }}
+                >
+                  <div className='inline-flex items-center font-semibold text-[10px] sm:text-xs text-[#FBFFFE] py-1 px-2 sm:py-1.5 sm:px-2.5 rounded-[12px] whitespace-nowrap' style={{ outline: '1px solid #FBFFFE' }}>
+                    {section.label}
+                  </div>
+                </motion.div>
+              )
+            })}
           </div>
+
         </div>
       </motion.div>
 
-      {/* ── Both sections ─────────────────────────────────────────────────── */}
+      {/* ── All sections ──────────────────────────────────────────────────── */}
       {children}
 
     </div>

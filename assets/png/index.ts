@@ -34,6 +34,16 @@ import SMThirdFeatured2 from './third-featured-sm-2.png'
 import SMThirdFeatured3 from './third-featured-sm-3.png'
 import SMThirdFeatured4 from './third-featured-sm-4.png'
 
+import IdeliverProject1 from './ideliver-project-1.png'
+import IdeliverProject2 from './ideliver-project-2.png'
+import IdeliverProject3 from './ideliver-project-3.png'
+import IdeliverProject4 from './ideliver-project-4.png'
+
+import SMIdeliverProject from './ideliver-project-sm.png'
+import SMIdeliverProject2 from './ideliver-project-sm-2.png'
+import SMIdeliverProject3 from './ideliver-project-sm-3.png'
+import SMIdeliverProject4 from './ideliver-project-sm-4.png'
+
 import FinalMe from './FinalMe.png'
 import Zoom from './zoomzoom.png'
 import Emann from './Emann.png'
@@ -80,5 +90,15 @@ export const Images = {
 
     Zoom,
     FinalMe,
+
+    IdeliverProject1,
+    IdeliverProject2,
+    IdeliverProject3,
+    IdeliverProject4,
+
+    SMIdeliverProject,
+    SMIdeliverProject2,
+    SMIdeliverProject3,
+    SMIdeliverProject4,
 }
 
