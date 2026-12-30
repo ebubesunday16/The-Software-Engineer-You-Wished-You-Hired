@@ -105,7 +105,7 @@ const Introduction = () => {
 
   const { scrollYProgress } = useScroll({
     target: pageRef,
-    offset: ['start 0.9', 'end 0.2'],
+    offset: ['start 0.9', 'end 0.75'],
   })
 
   const smooth = useSpring(scrollYProgress, { stiffness: 80, damping: 22, mass: 0.5 })
