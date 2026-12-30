@@ -1,6 +1,6 @@
 'use client'
 import React, { useRef } from 'react'
-import { motion, useInView } from 'motion/react'
+import { motion, useScroll, useTransform, useSpring, useInView, MotionValue } from 'motion/react'
 import Image from 'next/image'
 import { Images } from '@/assets/png'
 
@@ -25,9 +25,83 @@ const DiamondsFour = () => (
   </svg>
 )
 
+// ─── Single animated word ──────────────────────────────────────────────────────
+function AnimatedWord({
+  word,
+  progress,
+  revealColor = '#FBFFFE',
+}: {
+  word: string
+  progress: MotionValue<number>
+  revealColor?: string
+}) {
+  const color = useTransform(
+    progress,
+    [0,         0.4,       0.41,      0.72,      1          ],
+    ['#313131', '#313131', '#686a6a', '#686a6a', revealColor]
+  )
+  const bg = useTransform(
+    progress,
+    [0,         0.4,       0.41,      1         ],
+    ['#313131', '#313131', '#0C0D0D', '#0C0D0D' ]
+  )
+  const radius = useTransform(
+    progress,
+    [0,      0.01,    0.4,     0.41  ],
+    ['24px', '24px',  '24px',  '3px' ]
+  )
+
+  return (
+    <motion.span
+      style={{
+        display: 'inline-block',
+        verticalAlign: 'baseline',
+        color,
+        backgroundColor: bg,
+        borderRadius: radius,
+        paddingTop: '0',
+        paddingBottom: '0',
+        paddingLeft: '0.05em',
+        paddingRight: '0.05em',
+        marginRight: '0.22em',
+        lineHeight: 1,
+      }}
+    >
+      {word}
+    </motion.span>
+  )
+}
+
+// ─── Text content ─────────────────────────────────────────────────────────────
+const H1_WORDS = "I'm Emmanuel Sunday, my job is the product.".split(' ')
+const DESC_WORDS = "I'm really just the guy who ensures the gap between what customers want in a product and the engineering behind it is solid. I build web applications, mobile applications, AI agents, etc. A lot of people like to call me \"the product engineer.\"".split(' ')
+
+const ALL_WORDS = [...H1_WORDS, ...DESC_WORDS]
+const TOTAL = ALL_WORDS.length
+const WAVE = 0.4
+
 const Introduction = () => {
-  const pageRef = useRef(null)
+  const pageRef = useRef<HTMLDivElement>(null)
   const isInView = useInView(pageRef, { once: true })
+
+  const { scrollYProgress } = useScroll({
+    target: pageRef,
+    offset: ['start 0.9', 'end 0.2'],
+  })
+
+  const smooth = useSpring(scrollYProgress, { stiffness: 80, damping: 22, mass: 0.5 })
+
+  // Build one progress value per word across the unified word list
+  const wordValues: MotionValue<number>[] = ALL_WORDS.map((_, i) => {
+    const centre = i / (TOTAL - 1)
+    const start  = Math.max(0, centre - WAVE / 2)
+    const end    = Math.min(1, centre + WAVE / 2)
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    return useTransform(smooth, [start, end], [0, 1])
+  })
+
+  const h1Values  = wordValues.slice(0, H1_WORDS.length)
+  const descValues = wordValues.slice(H1_WORDS.length)
 
   return (
     <div ref={pageRef} className='bg-brand-black py-16 sm:py-20 lg:py-24 px-4' id='introduction'>
@@ -35,8 +109,12 @@ const Introduction = () => {
 
         {/* Label */}
         <div className='flex flex-row items-center gap-[15px]'>
-          <motion.div initial={{ opacity: 0 }} animate={isInView ? { opacity: 1, scale: [0.95, 1.05, 1] } : { opacity: 0 }} transition={{ duration: 0.3, ease: 'easeOut' }} className='flex items-center justify-center leading-none'>
-            {/* Single badge — smaller on mobile, larger on sm+ */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={isInView ? { opacity: 1, scale: [0.95, 1.05, 1] } : { opacity: 0 }}
+            transition={{ duration: 0.3, ease: 'easeOut' }}
+            className='flex items-center justify-center leading-none'
+          >
             <span className='flex sm:hidden'>
               <TrapeziumBadge fill='#FBFFFE' w={28} h={24}>
                 <span style={{ fontWeight: 700, fontSize: 10, color: '#0C0D0D' }}>1</span>
@@ -59,10 +137,10 @@ const Introduction = () => {
           </motion.div>
         </div>
 
-        {/* Single col on mobile, 50/50 grid on sm+ */}
+        {/* Grid */}
         <div className='w-full flex flex-col sm:grid sm:grid-cols-2 gap-y-8 sm:gap-x-[95px]'>
 
-          {/* Photo — full width on mobile stacked above text, right-aligned in its column on sm+ */}
+          {/* Photo */}
           <div className='w-full sm:flex sm:justify-end sm:items-start'>
             <Image
               src={Images.Emann}
@@ -73,30 +151,30 @@ const Introduction = () => {
             />
           </div>
 
-          {/* Text — full width on mobile */}
+          {/* Text */}
           <div className='w-full flex flex-col items-start gap-3 sm:gap-4 lg:gap-6'>
-            <h1 className='font-champBlack text-[24px] sm:text-[36px] lg:text-[48px] text-[#FBFFFE]' style={{ lineHeight: 1.3 }}>
-              {/* Mobile badge — only below sm */}
-              <span className='inline-block sm:hidden' style={{ verticalAlign: 'middle', marginRight: 6, transform: 'translateY(-8%)' }}>
-                <TrapeziumBadge fill='#0496FF' w={26} h={22}>
-                  <DiamondsFour />
-                </TrapeziumBadge>
-              </span>
-              {/* Desktop badge — sm and above */}
-              <span className='hidden sm:inline-block' style={{ verticalAlign: 'middle', marginRight: 8, transform: 'translateY(-8%)' }}>
-                <TrapeziumBadge fill='#0496FF' w={43} h={38}>
-                  <DiamondsFour />
-                </TrapeziumBadge>
-              </span>
-              I&apos;m Emmanuel Sunday, my job is the product.
-            </h1>
-            <p className='text-[#FDF9F0] text-xs sm:text-sm lg:text-base' style={{ lineHeight: 1.6, maxWidth: 462 }}>
-              I&apos;m really just the guy who ensures the gap between what customers want in a product
-              and the engineering behind it is solid. I build web applications, mobile applications,
-              AI agents, etc. A lot of people like to call me &ldquo;the product engineer.&rdquo;
-            </p>
-          </div>
 
+            {/* Heading */}
+            <h1 className='font-champBlack text-[24px] sm:text-[36px] lg:text-[48px]' style={{ lineHeight: 1.1 }}>
+              <span className='inline-block sm:hidden' style={{ verticalAlign: 'middle', marginRight: 6, transform: 'translateY(-8%)' }}>
+                <TrapeziumBadge fill='#0496FF' w={26} h={22}><DiamondsFour /></TrapeziumBadge>
+              </span>
+              <span className='hidden sm:inline-block' style={{ verticalAlign: 'middle', marginRight: 8, transform: 'translateY(-8%)' }}>
+                <TrapeziumBadge fill='#0496FF' w={43} h={38}><DiamondsFour /></TrapeziumBadge>
+              </span>
+              {H1_WORDS.map((word, i) => (
+                <AnimatedWord key={i} word={word} progress={h1Values[i]} revealColor='#FBFFFE' />
+              ))}
+            </h1>
+
+            {/* Description */}
+            <p className='text-xs sm:text-sm lg:text-base' style={{ lineHeight: 1.6, maxWidth: 462 }}>
+              {DESC_WORDS.map((word, i) => (
+                <AnimatedWord key={i} word={word} progress={descValues[i]} revealColor='#FDF9F0' />
+              ))}
+            </p>
+
+          </div>
         </div>
       </div>
     </div>
