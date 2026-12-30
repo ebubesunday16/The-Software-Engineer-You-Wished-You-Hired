@@ -16,11 +16,14 @@ const Page = () => {
   return (
     <div>
       <ZoomZoom />
+      <div className='h-24 sm:h-32 lg:h-40' />
       <FunFact />
+      <div className='h-24 sm:h-32 lg:h-40' />
       <IntroLabel>
         <Introduction />
         <MoreIntroduction />
       </IntroLabel>
+      <div className='h-24 sm:h-32 lg:h-40' />
       <TheThingBuilding />
       <FeaturedProject />
       <SecondFeaturedProject />
