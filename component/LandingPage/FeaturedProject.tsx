@@ -107,7 +107,7 @@ const FeaturedProject = () => {
   return (
     <div 
     
-      className='text-brand-white space-y-8 pb-32 max-w-[1200px] mx-auto'
+      className='text-brand-white space-y-8 pb-32 max-w-[1100px] mx-auto'
       id='featured'
       >
       <div className='font-champBlack text-2xl sm:text-3xl lg:text-4xl sticky top-0 py-5 bg-brand-black z-50 px-4 flex justify-between items-center'>

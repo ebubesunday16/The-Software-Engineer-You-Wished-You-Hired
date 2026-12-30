@@ -25,9 +25,13 @@ const Page = () => {
       </IntroLabel>
       <div className='h-24 sm:h-32 lg:h-40' />
       <TheThingBuilding />
+      <div className='h-24 sm:h-32 lg:h-40' />
       <FeaturedProject />
+      <div className='h-24 sm:h-32 lg:h-40' />
       <SecondFeaturedProject />
+      <div className='h-24 sm:h-32 lg:h-40' />
       <ThirdFeaturedProject />
+      <div className='h-24 sm:h-32 lg:h-40' />
       <Stack />
       <Finally />
       {/* <ReadingExperience /> */}
