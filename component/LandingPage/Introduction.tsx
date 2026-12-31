@@ -118,13 +118,13 @@ const Introduction = () => {
         <div className='w-full flex flex-col sm:grid sm:grid-cols-2 gap-y-8 sm:gap-x-[95px]'>
 
           {/* Photo */}
-          <div className='w-full sm:flex sm:justify-end sm:items-start'>
+          <div className='w-full flex justify-center sm:justify-end sm:items-start'>
             <Image
               src={Images.Me}
               alt='Emmanuel Sunday'
               width={316}
               height={271}
-              className='w-full sm:w-[220px] lg:w-[280px] h-auto object-cover object-top'
+              className='w-[180px] sm:w-[220px] lg:w-[280px] h-auto object-cover object-top'
             />
           </div>
 
