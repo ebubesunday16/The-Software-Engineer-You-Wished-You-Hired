@@ -79,7 +79,7 @@ function AnimatedWord({
 
 // ─── Static word ranges (plain data, no hooks) ────────────────────────────────
 const H1_TEXT  = "I'm Emmanuel Sunday, my job is the product."
-const DESC_TEXT = "I'm really just the guy who ensures the gap between what customers want in a product and the engineering behind it is solid. I build web applications, mobile applications, AI agents, etc. A lot of people like to call me \"the product engineer.\""
+const DESC_TEXT = "I'm really just the guy who ensures the gap between what customers want in a product and the engineering behind it is solid. I build web applications, mobile applications, AI agents, etc that users actually enjoy."
 
 const H1_WORDS   = H1_TEXT.split(' ')
 const DESC_WORDS = DESC_TEXT.split(' ')

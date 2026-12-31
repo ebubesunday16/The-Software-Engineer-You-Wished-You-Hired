@@ -1,9 +1,10 @@
 'use client'
 import { Hashtag, Speaker, Zoom, Clapper, Ghost, Trapezium } from '@/assets/svg'
 import Header from '@/component/Header'
-import React, { useLayoutEffect, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   motion,
+  useMotionValueEvent,
   useScroll,
   useSpring,
   useTransform,
@@ -90,6 +91,15 @@ const getMobileLayout = (stageWidth: number): MobileLayout => {
   }
 }
 
+// ── Idle word cycle (headline only) ────────────────────────────────────────
+// While the user is idle and the headline is on screen, the word "product"
+// cycles: product → backend → software → product … Any interaction settles
+// it back on "product". The slot reserves the widest word's width so the
+// centered headline never shifts horizontally.
+const CYCLE_WORDS = ['product', 'backend', 'software'] as const
+const IDLE_DELAY_MS  = 2000  // quiet time before the cycle starts
+const WORD_DWELL_MS  = 2200  // how long each word holds before swapping
+
 const snap  = { stiffness: 500, damping: 32, mass: 0.6 }
 const trail = { stiffness: 220, damping: 25, mass: 1.0 }
 const lazy  = { stiffness: 155, damping: 23, mass: 1.2 }
@@ -102,7 +112,7 @@ const ZoomZoom = () => {
   const stageRef = useRef<HTMLDivElement>(null)
   const router   = useRouter()
 
-  const slotRefs: Record<SlotKey, React.RefObject<HTMLSpanElement>> = {
+  const slotRefs: Record<SlotKey, React.RefObject<HTMLSpanElement | null>> = {
     zoom:  useRef<HTMLSpanElement>(null),
     hash:  useRef<HTMLSpanElement>(null),
     clap:  useRef<HTMLSpanElement>(null),
@@ -155,6 +165,69 @@ const ZoomZoom = () => {
     target: pageRef,
     offset: ['start start', 'end end'],
   })
+
+  // ── IDLE WORD CYCLE ──────────────────────────────────────────────────
+  // Runs only while: user is idle (2s), headline is on screen, tab visible,
+  // and the user hasn't asked for reduced motion.
+  const [wordIdx, setWordIdx] = useState(0)
+
+  const idleTimer  = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const cycleTimer = useRef<ReturnType<typeof setInterval> | undefined>(undefined)
+  const headlineOn = useRef(true)
+
+  const stopCycle = () => {
+    clearTimeout(idleTimer.current)
+    clearInterval(cycleTimer.current)
+    idleTimer.current  = undefined
+    cycleTimer.current = undefined
+  }
+
+  const settleOnProduct = () => {
+    stopCycle()
+    setWordIdx(0) // React bails out when already 0, so this is cheap on mousemove
+  }
+
+  const armIdle = () => {
+    if (idleTimer.current) clearTimeout(idleTimer.current)
+    idleTimer.current = setTimeout(() => {
+      if (!headlineOn.current) return // headline already scrolled away — don't cycle
+      cycleTimer.current = setInterval(() => {
+        setWordIdx((i) => (i + 1) % CYCLE_WORDS.length)
+      }, WORD_DWELL_MS)
+    }, IDLE_DELAY_MS)
+  }
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const onActivity = () => {
+      settleOnProduct()
+      armIdle()
+    }
+
+    const onVisibility = () => {
+      if (document.hidden) stopCycle()
+      else armIdle()
+    }
+
+    const events = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'] as const
+    events.forEach((e) => window.addEventListener(e, onActivity, { passive: true }))
+    document.addEventListener('visibilitychange', onVisibility)
+    armIdle()
+
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, onActivity))
+      document.removeEventListener('visibilitychange', onVisibility)
+      stopCycle()
+    }
+  }, [])
+
+  useMotionValueEvent(scrollYProgress, 'change', (v) => {
+    const visible = v < S.HEADLINE_FADE_START
+    headlineOn.current = visible
+    if (!visible) settleOnProduct()
+  })
+
 
 
 
@@ -240,9 +313,9 @@ const ZoomZoom = () => {
     return { x, y, scale, opacity }
   }
 
-  const spread         = (mobile && mobile !== false) ? mobile.spread : [-427, -214, 0, 213, 426] as const
-  const speakerMode    = (mobile && mobile !== false) ? 'fadeIn' : 'fadeOut'
-  const isMobileLayout = mobile && mobile !== false
+  const isMobileLayout = !!mobile // null (unmeasured) and false (desktop) are both falsy
+  const spread         = isMobileLayout ? (mobile as MobileLayout).spread : [-427, -214, 0, 213, 426] as const
+  const speakerMode    = isMobileLayout ? 'fadeIn' : 'fadeOut'
   const speakerFinalX  = isMobileLayout ? (mobile as MobileLayout).speakerFinalX : 180
 
   const zoom    = makeIcon(spread[0], 0, finalPos.zoom.x,  finalPos.zoom.y,  0, snap,  'normal')
@@ -280,7 +353,30 @@ const ZoomZoom = () => {
               className='font-champBlack text-brand-white text-[32px] sm:text-[64px] lg:text-[72px] leading-[1.15] max-w-[900px] text-center select-none z-10 px-4'
               style={{ opacity: headlineOpacity }}
             >
-              The product Engineer<br />
+              The{' '}
+              {/* Word slot: all variants stacked in one grid cell so the slot
+                  keeps the widest word's width and the centered line never
+                  shifts sideways when the word swaps. */}
+              <span className='relative inline-grid align-baseline justify-items-center'>
+                {CYCLE_WORDS.map((w, i) => (
+                  <motion.span
+                    key={w}
+                    className='inline-block'
+                    style={{ gridArea: '1 / 1' }}
+                    initial={false}
+                    animate={
+                      i === wordIdx
+                        ? { opacity: 1, y: 0, filter: 'blur(0px)' }
+                        : { opacity: 0, y: i < wordIdx ? '-0.5em' : '0.5em', filter: 'blur(3px)' }
+                    }
+                    transition={{ type: 'spring', stiffness: 500, damping: 32 }}
+                  >
+                    {w}
+                  </motion.span>
+                ))}
+              </span>{' '}
+              Engineer
+              <br />
               you <span>wish</span> you hired
             </motion.p>
             <div style={{ width: iconSizeStr, height: iconSizeStr }} className='opacity-0' aria-hidden />
