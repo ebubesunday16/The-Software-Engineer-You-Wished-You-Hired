@@ -156,13 +156,6 @@ const ZoomZoom = () => {
     offset: ['start start', 'end end'],
   })
 
-  // exitProgress: 0 when hero bottom hits viewport center → 1 when hero is fully gone
-  // This is what drives the fall — it only starts moving after the user has scrolled past
-  const { scrollYProgress: exitProgress } = useScroll({
-    target: pageRef,
-    offset: ['end center', 'end start'],
-  })
-
 
 
 
@@ -196,12 +189,9 @@ const ZoomZoom = () => {
     climbOrder:  number,
     cfg:         typeof snap,
     opacityMode: 'normal' | 'fadeOut' | 'fadeIn' = 'normal',
-    fallDX:      number = 0,
-    fallDY:      number = 0,
   ) => {
     const climbStart = S.CLIMB_START_BASE + climbOrder * S.CLIMB_STAGGER
     const climbEnd   = climbStart + S.CLIMB_DURATION
-    const doesFall   = fallDY !== 0
 
     const clusterX = mobile
       ? mobile.clusterX[clusterIdx]
@@ -210,7 +200,6 @@ const ZoomZoom = () => {
     const startY   = mobile ? mobile.startY   : S.START_Y
     const climbToY = mobile ? mobile.climbToY : S.CLIMB_TO_Y
 
-    // X never changes during fall — purely vertical
     const x = useSpring(
       useTransform(
         scrollYProgress,
@@ -220,7 +209,6 @@ const ZoomZoom = () => {
       cfg
     )
 
-    // Main Y — driven by scrollYProgress as before
     const y = useSpring(
       useTransform(
         scrollYProgress,
@@ -229,17 +217,6 @@ const ZoomZoom = () => {
       ),
       cfg
     )
-
-    // Fall Y — driven by exitProgress (starts after hero has fully scrolled past)
-    // exitProgress 0 = hero bottom at viewport center, 1 = hero fully gone
-    // Fall at exitProgress 0.5 → 0.8 so it triggers when user is well past the hero
-    const yFall = doesFall
-      ? useSpring(useTransform(exitProgress, [0.05, 0.15], [0, fallDY]), cfg)
-      : null
-
-    const yTotal = yFall
-      ? useTransform([y, yFall] as const, ([a, b]: number[]) => a + b)
-      : y
 
     const scale = useSpring(
       useTransform(
@@ -260,7 +237,7 @@ const ZoomZoom = () => {
       )
     }
 
-    return { x, y: yTotal, scale, opacity }
+    return { x, y, scale, opacity }
   }
 
   const spread         = (mobile && mobile !== false) ? mobile.spread : [-427, -214, 0, 213, 426] as const
@@ -268,14 +245,10 @@ const ZoomZoom = () => {
   const isMobileLayout = mobile && mobile !== false
   const speakerFinalX  = isMobileLayout ? (mobile as MobileLayout).speakerFinalX : 180
 
-  // Fall distances — smaller on mobile since layout is more compact
-  const fallDist   = isMobileLayout ? 80  : 160
-  const fallDistSm = isMobileLayout ? 60  : 120
-
-  const zoom    = makeIcon(spread[0], 0, finalPos.zoom.x,  finalPos.zoom.y,  0, snap,  'normal', 0, fallDist)
-  const hash    = makeIcon(spread[1], 1, finalPos.hash.x,  finalPos.hash.y,  1, trail, 'normal', 0, fallDist)
-  const clap    = makeIcon(spread[2], 2, finalPos.clap.x,  finalPos.clap.y,  2, trail, 'normal', 0, fallDistSm)
-  const ghost   = makeIcon(spread[3], 3, finalPos.ghost.x, finalPos.ghost.y, 3, lazy,  'normal', 0, 0)
+  const zoom    = makeIcon(spread[0], 0, finalPos.zoom.x,  finalPos.zoom.y,  0, snap,  'normal')
+  const hash    = makeIcon(spread[1], 1, finalPos.hash.x,  finalPos.hash.y,  1, trail, 'normal')
+  const clap    = makeIcon(spread[2], 2, finalPos.clap.x,  finalPos.clap.y,  2, trail, 'normal')
+  const ghost   = makeIcon(spread[3], 3, finalPos.ghost.x, finalPos.ghost.y, 3, lazy,  'normal')
   const speaker = makeIcon(spread[4], 4, speakerFinalX,    0,                4, crawl, speakerMode)
 
   // Desktop: hardcoded sizes (exact as committed). Mobile: derived.
