@@ -32,7 +32,7 @@ const ArrowChip = ({
     </svg>
     <span
       className='relative z-10 font-sans font-bold text-brand-black whitespace-nowrap'
-      style={{ fontSize: 'clamp(14px, 1.6vw, 24px)', paddingLeft: '18%', paddingRight: '22%', fontWeight: 800 }}
+      style={{ fontSize: 'clamp(11px, 1.2vw, 18px)', paddingLeft: '18%', paddingRight: '22%', fontWeight: 800 }}
     >
       {children}
     </span>
@@ -131,9 +131,9 @@ const Finally = () => {
               left: hashPos.left,
               zIndex: 1,
             }}
-            initial={{ opacity: 0, scale: 0.7 }}
-            animate={isInView ? { opacity: 1, scale: 1 } : {}}
-            transition={{ duration: 0.45, delay: 0.3, type: 'spring', stiffness: 180 }}
+            initial={{ opacity: 0 }}
+            animate={isInView ? { opacity: 1 } : {}}
+            transition={{ duration: 0.3, delay: 1.25, ease: 'easeOut' }}
           >
             <Hashtag style={{ width: '66%', height: '66%' }} />
           </motion.div>
@@ -149,9 +149,9 @@ const Finally = () => {
               left: zoomPos.left,
               zIndex: 20,
             }}
-            initial={{ opacity: 0, scale: 0.7 }}
-            animate={isInView ? { opacity: 1, scale: 1 } : {}}
-            transition={{ duration: 0.45, delay: 0.45, type: 'spring', stiffness: 180 }}
+            initial={{ opacity: 0 }}
+            animate={isInView ? { opacity: 1 } : {}}
+            transition={{ duration: 0.3, delay: 1.45, ease: 'easeOut' }}
           >
             <Zoom style={{ width: '90%', height: '90%' }} />
           </motion.div>
@@ -166,9 +166,9 @@ const Finally = () => {
               left: typeof window !== 'undefined' && window.innerWidth < 1024 ? frontPos.left - window.innerWidth * 0.2 : frontPos.left,
               zIndex: 20,
             }}
-            initial={{ opacity: 0, scale: 0.85 }}
-            animate={isInView ? { opacity: 1, scale: 1 } : {}}
-            transition={{ duration: 0.4, delay: 0.6 }}
+            initial={{ opacity: 0, x: -24 }}
+            animate={isInView ? { opacity: 1, x: 0 } : {}}
+            transition={{ duration: 0.3, delay: 1.65, ease: 'easeOut' }}
           >
             <ArrowChip color='#FFBC42' className='w-full h-full'>Product</ArrowChip>
           </motion.div>
@@ -181,7 +181,7 @@ const Finally = () => {
             style={{ height: chipH, width: chipW, left: typeof window !== 'undefined' && window.innerWidth < 1024 ? theLeft + window.innerWidth * 0.35 : theLeft }}
             initial={{ opacity: 0, x: -20 }}
             animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.5, delay: 0.7 }}
+            transition={{ duration: 0.3, delay: 1.85, ease: 'easeOut' }}
           >
             <ArrowChip color='#73A580' className='w-full h-full'>Backend</ArrowChip>
           </motion.div>
@@ -192,7 +192,7 @@ const Finally = () => {
             style={{ height: chipH, width: chipW, left: Math.max(0, frontPos.left - (typeof window !== 'undefined' ? window.innerWidth * 0.08 : 80)) }}
             initial={{ opacity: 0, x: 20 }}
             animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.5, delay: 0.8 }}
+            transition={{ duration: 0.3, delay: 2.05, ease: 'easeOut' }}
           >
             <ArrowChip color='#0496FF' className='w-full h-full'>Frontend</ArrowChip>
           </motion.div>
@@ -203,7 +203,7 @@ const Finally = () => {
           className='font-sans text-[#FDF9F0] text-center text-sm sm:text-base max-w-[462px] leading-relaxed'
           initial={{ opacity: 0, y: 10 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.9 }}
+          transition={{ duration: 0.6, delay: 1.1 }}
         >
           Ideas are easier to turn into prototypes than ever. But making them useful, reliable, and ready for real people takes more than a few prompts. That&apos;s the kind of work I enjoy.
         </motion.p>
@@ -213,7 +213,7 @@ const Finally = () => {
           className='flex flex-wrap gap-3 justify-center'
           initial={{ opacity: 0, y: 10 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 1.0 }}
+          transition={{ duration: 0.6, delay: 1.2 }}
         >
           <a
             href='mailto:ebubesunday16@gmail.com'
