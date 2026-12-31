@@ -266,7 +266,11 @@ const ZoomZoom = () => {
     <motion.div className='h-[250vh] flex flex-col' ref={pageRef}>
       <div className='h-screen sticky top-0 flex flex-col pt-5 px-4 pb-5'>
 
-        <Header className='' />
+        {/* Block spacer that reserves the header's height in the flex column.
+            Header sits absolute inside it, so the overlay expands from here. */}
+        <div className='relative w-full flex justify-center' style={{ height: 48 }}>
+          <Header className='' />
+        </div>
 
         <div ref={stageRef} className='relative flex-1'>
 
