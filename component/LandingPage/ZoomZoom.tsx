@@ -300,7 +300,7 @@ const ZoomZoom = () => {
           {/* ── STATE 1 — centered group ── */}
           <div className='absolute inset-0 flex flex-col items-center justify-center gap-y-16 pointer-events-none'>
             <motion.p
-              className='font-champBlack text-brand-white text-[30px] sm:text-[64px] lg:text-[72px] leading-[1.15] max-w-[900px] text-center select-none z-10 px-4'
+              className='font-champBlack text-brand-white text-[32px] sm:text-[64px] lg:text-[72px] leading-[1.15] max-w-[900px] text-center select-none z-10 px-4'
               style={{ opacity: headlineOpacity }}
             >
               The product Engineer<br />
