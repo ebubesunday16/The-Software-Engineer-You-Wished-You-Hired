@@ -1,9 +1,10 @@
 'use client'
 import { Images } from '@/assets/png'
 import Image from 'next/image'
-import React, { useState } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import { flushSync } from 'react-dom'
 import { motion, AnimatePresence } from 'motion/react'
+import { useClickSound } from '@/hooks/useClickSound'
 
 const MenuItems = [
   { label: 'About Me',   href: '#introduction' },
@@ -31,30 +32,85 @@ const CloseIcon = () => (
 )
 
 const Header = ({ className }: { className: string }) => {
-  const [open, setOpen]         = useState(false)
-  const [activeItem, setActive] = useState('About Me')
+  const [open, setOpen]           = useState(false)
+  const [activeItem, setActive]   = useState('About Me')
+  const [focusedIdx, setFocused]  = useState<number>(-1)
+  const playClick                 = useClickSound()
+  const itemRefs                  = useRef<(HTMLAnchorElement | null)[]>([])
 
-  const closeMenu = () => flushSync(() => setOpen(false))
+  // Remove inline Audio init — handled by useClickSound
+
+  const closeMenu = () => {
+    playClick()
+    flushSync(() => setOpen(false))
+    setFocused(-1)
+  }
 
   const handleItemClick = (label: string) => {
+    playClick()
     setActive(label)
-    closeMenu()
+    flushSync(() => setOpen(false))
+    setFocused(-1)
   }
+
+  // Arrow key navigation when menu is open
+  useEffect(() => {
+    if (!open) return
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault()
+        playClick()
+        setFocused(i => {
+          const next = (i + 1) % MenuItems.length
+          itemRefs.current[next]?.focus()
+          return next
+        })
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault()
+        playClick()
+        setFocused(i => {
+          const prev = (i - 1 + MenuItems.length) % MenuItems.length
+          itemRefs.current[prev]?.focus()
+          return prev
+        })
+      } else if (e.key === 'Escape') {
+        closeMenu()
+      }
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [open, playClick])
+
+  // Focus first item when menu opens
+  useEffect(() => {
+    if (open) {
+      setTimeout(() => {
+        setFocused(0)
+        itemRefs.current[0]?.focus()
+      }, 180) // wait for card expand animation
+    }
+  }, [open])
 
   return (
     <>
-      {/* Wrapper only positions the pill — no z-index so no stacking context */}
+      {/* Pill wrapper — no z-index, no stacking context */}
       <div className={`absolute top-0 left-1/2 -translate-x-1/2 ${className}`}>
-        {/* ── Pill ── */}
-        <div className='relative bg-[#181919] border border-[#303131] flex items-center justify-center px-4 py-1.5 gap-3 rounded-[12px]' style={{ zIndex: 10000 }}>
+        <div
+          className='relative bg-[#181919] border border-[#303131] flex items-center justify-center px-4 py-1.5 gap-3 rounded-[12px]'
+          style={{ zIndex: 10000 }}
+        >
           <Image src={Images.Logo} width={35} height={35} alt='Logo' />
-          <button onClick={() => setOpen(o => !o)} className='cursor-pointer' aria-label='Toggle menu'>
+          <button
+            onClick={() => { playClick(); setOpen(o => !o) }}
+            className='cursor-pointer'
+            aria-label='Toggle menu'
+          >
             {open ? <CloseIcon /> : <HamburgerIcon />}
           </button>
         </div>
       </div>
 
-      {/* Scrim + card rendered as siblings to the wrapper — no stacking context trap */}
+      {/* Scrim + card — siblings to pill wrapper */}
       <AnimatePresence>
         {open && (
           <>
@@ -69,7 +125,7 @@ const Header = ({ className }: { className: string }) => {
               onClick={closeMenu}
             />
 
-            {/* Card — same absolute position as the pill wrapper */}
+            {/* Card */}
             <motion.div
               className='absolute top-0 left-1/2 bg-[#181919] border border-[#303131] rounded-[12px] overflow-hidden'
               style={{ translateX: '-50%', originY: 0, zIndex: 9999 }}
@@ -77,6 +133,7 @@ const Header = ({ className }: { className: string }) => {
               animate={{ width: 240, height: 'auto', transition: spring }}
               exit={{ width: 109, height: 48, transition: closeTween }}
             >
+              {/* Top row */}
               <div className='flex items-center justify-between px-4 py-1.5'>
                 <Image src={Images.Logo} width={35} height={35} alt='Logo' />
                 <button onClick={closeMenu} className='cursor-pointer' aria-label='Close menu'>
@@ -102,12 +159,16 @@ const Header = ({ className }: { className: string }) => {
                     transition={{ delay: 0.08 + i * 0.04, duration: 0.14 }}
                   >
                     <a
+                      ref={el => { itemRefs.current[i] = el }}
                       href={item.href}
                       onClick={() => handleItemClick(item.label)}
-                      className={`block font-semibold text-sm px-4 py-2.5 rounded-[8px] transition-colors duration-150 whitespace-nowrap
+                      onFocus={() => setFocused(i)}
+                      className={`block font-semibold text-sm px-4 py-2.5 rounded-[8px] transition-colors duration-150 whitespace-nowrap outline-none
                         ${activeItem === item.label
                           ? 'bg-[#2AA6FF] text-[#0C0D0D]'
-                          : 'text-brand-white hover:bg-brand-white hover:text-primary'
+                          : focusedIdx === i
+                            ? 'bg-brand-white text-primary'
+                            : 'text-brand-white hover:bg-brand-white hover:text-primary'
                         }`}
                     >
                       {item.label}

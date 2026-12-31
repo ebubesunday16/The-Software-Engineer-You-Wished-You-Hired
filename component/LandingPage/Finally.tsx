@@ -2,6 +2,7 @@
 import React, { useRef, useState, useLayoutEffect, useEffect } from 'react'
 import { motion, AnimatePresence, useInView, useScroll, useTransform } from 'motion/react'
 import { Hashtag, Zoom, Clapper } from '@/assets/svg'
+import { useClickSound } from '@/hooks/useClickSound'
 
 // ─── Right-pointing arrow chip ────────────────────────────────────────────────
 const ArrowChip = ({
@@ -154,6 +155,7 @@ const Finally = () => {
   const humanRef     = useRef<HTMLSpanElement>(null)
   const productRef   = useRef<HTMLSpanElement>(null)
   const theRef       = useRef<HTMLSpanElement>(null)
+  const playClick    = useClickSound()
 
   const isInView = useInView(pageRef, { once: true })
 
@@ -309,14 +311,17 @@ const Finally = () => {
           transition={{ duration: 0.6, delay: 1.2 }}
         >
           <a href='mailto:ebubesunday16@gmail.com'
+            onClick={playClick}
             className='bg-primary text-brand-black font-sans font-bold text-sm py-3 px-6 rounded-full hover:opacity-90 transition-opacity'>
             Get In Touch
           </a>
           <a href='https://www.linkedin.com/in/emannsunday/' target='_blank' rel='noopener noreferrer'
+            onClick={playClick}
             className='border border-brand-white/30 text-brand-white font-sans font-bold text-sm py-3 px-6 rounded-full hover:border-brand-white/60 transition-colors'>
             LinkedIn
           </a>
           <a href='https://wa.me/2348054730811' target='_blank' rel='noopener noreferrer'
+            onClick={playClick}
             className='border border-brand-white/30 text-brand-white font-sans font-bold text-sm py-3 px-6 rounded-full hover:border-brand-white/60 transition-colors'>
             WhatsApp
           </a>
