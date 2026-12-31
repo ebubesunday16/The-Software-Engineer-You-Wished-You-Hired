@@ -120,7 +120,7 @@ const Introduction = () => {
           {/* Photo */}
           <div className='w-full sm:flex sm:justify-end sm:items-start'>
             <Image
-              src={Images.Emann}
+              src={Images.Me}
               alt='Emmanuel Sunday'
               width={316}
               height={271}
