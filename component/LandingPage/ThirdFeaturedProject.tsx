@@ -126,7 +126,7 @@ The system ensures accountability, communication, and rapid intervention across 
           // borderTopRightRadius: useTransform(scrollYProgress, [0, 0.45], [32, 0]),
           // borderTopLeftRadius: useTransform(scrollYProgress, [0, 0.45], [32, 0]),
         }}
-        className='bg-brand-black text-brand-white space-y-8 pb-32 max-w-[1200px] mx-auto'
+        className='bg-brand-black text-brand-white space-y-8 pb-32 max-w-[1100px] mx-auto'
       >
         <div className='font-champBlack text-2xl sm:text-3xl lg:text-4xl sticky top-0 py-5 bg-brand-black z-50 px-4 flex justify-between items-center'>
         <p>

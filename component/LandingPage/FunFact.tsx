@@ -1,124 +1,111 @@
 'use client'
-import { Images } from '@/assets/png'
-import { Leaf, Leaf2 } from '@/assets/svg'
-import { motion, useMotionValueEvent, useSpring, useTransform } from 'motion/react'
-import { useScroll } from 'motion/react'
-import Image from 'next/image'
-import React, { useRef } from 'react'
+import { BluePattern, Hashtag } from '@/assets/svg'
+import { useRef } from 'react'
+import { motion, useScroll, useTransform } from 'motion/react'
+
+// No springs — pure scroll-driven transforms to avoid jitter.
+// "Fast snap" feel comes from easing: slow drift covers a large progress range
+// for a small distance, snap covers a small range for the full distance.
+//
+// Y keyframes: ease-in shape approximated with extra stops
+//   0.00 → 200px   (card below viewport)
+//   0.20 → 160px   slow drift starts
+//   0.35 → 80px    still drifting
+//   0.45 → 20px    accelerating
+//   0.55 → 0px     settled
+//
+// Mobile radius: 36 → 0 over same snap window
+// Exit overlay:  0 → 1 as section scrolls out
 
 const FunFact = () => {
+  const containerRef = useRef<HTMLDivElement>(null)
 
-  const pageRef = useRef(null)
-  const { scrollYProgress} = useScroll({
-    target: pageRef,
-    offset: ['start start', 'end start']
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start end', 'end end'],
   })
 
-  const expressiveSpatial = {
-    stiffness: 170,  
-    damping: 25,    
-    mass: 0.8,  
-  };
+  // Y — no spring, pure eased keyframes
+  const y = useTransform(
+    scrollYProgress,
+    [0,    0.20,  0.35, 0.45, 0.55],
+    [200,  160,   80,   20,   0]
+  )
 
-  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-    console.log('scrollYProgress for fun fact', latest)
+  // Mobile radius — crushes in sync with snap
+  const mobileRadius = useTransform(
+    scrollYProgress,
+    [0.35, 0.45, 0.55],
+    [36,   18,   0]
+  )
+
+  // Exit overlay
+  const { scrollYProgress: exitProgress } = useScroll({
+    target: containerRef,
+    offset: ['end end', 'end start'],
   })
-
+  const overlayOpacity = useTransform(exitProgress, [0, 0.6], [0, 1])
 
   return (
-    <motion.div 
-    className='h-[200vh] mt-12 '
-    ref={pageRef}
-    >
-      <motion.div 
-      className='h-screen mx-auto flex flex-col items-center bg-[#faeadc] sticky top-0 '
-      style={{
-        // borderTopLeftRadius: useTransform(scrollYProgress, [0, 0.1, 0.2, 0.3, 0.6], [72, 24, 24, 16,  0]),
-        // borderTopRightRadius: useTransform(scrollYProgress, [0, 0.1, 0.2, 0.3, 0.6 ], [72, 24, 24, 16, 0]),
-        background: useTransform(scrollYProgress, [0, 0.1111, 0.8, 0.9], ['#141414', '#faeadc', '#faeadc', '#141414'])
-        
-        
-      }}
-      >
-        <div className='flex h-full flex-col items-center space-y-20 justify-between py-24 px-4 max-w-[1024px]'>
-        <motion.div 
-        className=' flex flex-col items-center '
-        style={{
-          // opacity: useTransform(scrollYProgress, [0.72, 0.75], [0, 1]),
-          color: useTransform(scrollYProgress, [0, 0.1111], ['#fdf9f0', '#141414'])
-        }}
-        
-        >
-          <p className='font-bold text-xs '>Here's a fun fact:</p>
-          <p className='text-sm '>We build a lot here.</p>
-        </motion.div>
+    <div ref={containerRef} className='h-[180vh]'>
 
-        <div className="relative ">
-          <div className="absolute inset-0  flex items-center justify-center">
-            <Image
-              src={Images.Quote}
-              alt="background"
-              width={300}
-              height={300}
-              className=" max-w-none"
+      <div className='h-screen sticky top-0 overflow-hidden flex flex-col justify-end lg:justify-center lg:py-10'>
+
+        <motion.div className='w-full max-w-[1100px] mx-auto' style={{ y }}>
+
+          {/* Mobile card */}
+          <motion.div
+            className='lg:hidden relative overflow-hidden bg-primary w-full min-h-dvh'
+            style={{ borderRadius: mobileRadius }}
+          >
+            <BluePattern className='absolute inset-0 w-full h-full' preserveAspectRatio='xMidYMid slice' />
+            <div className='relative z-10 flex flex-col items-center justify-center gap-y-8 min-h-dvh px-6 sm:px-12 py-10 sm:py-14'>
+              <p className='font-semibold text-sm sm:text-base text-black leading-snug text-center'>
+                Here&apos;s a fun fact:<br />I close that gap
+              </p>
+              <p className='font-champBlack text-black text-center text-[28px] sm:text-[38px] leading-tight max-w-[800px]'>
+                Products need to be understood, imagined, and engineered.
+              </p>
+              <div className='w-full flex justify-end'>
+                <div className='flex items-center justify-center w-[72px] h-[72px] sm:w-[120px] sm:h-[120px] bg-primary rounded-full border border-[#242525]'>
+                  <Hashtag className='w-[48px] h-[48px] sm:w-[80px] sm:h-[80px]' />
+                </div>
+              </div>
+            </div>
+            <motion.div
+              className='absolute inset-0 z-20 pointer-events-none'
+              style={{ backgroundColor: '#0C0D0D', opacity: overlayOpacity }}
+            />
+          </motion.div>
+
+          {/* Desktop card */}
+          <div
+            className='hidden lg:flex relative overflow-hidden bg-primary w-full flex-col'
+            style={{ borderRadius: 36, height: 'calc(100dvh - 80px)' }}
+          >
+            <BluePattern className='absolute inset-0 w-full h-full' preserveAspectRatio='xMidYMid slice' />
+            <div className='relative z-10 flex flex-col items-center justify-center gap-y-8 h-full px-16 py-10'>
+              <p className='font-semibold text-base text-black leading-snug text-center'>
+                Here&apos;s a fun fact:<br />I close that gap
+              </p>
+              <p className='font-champBlack text-black text-center text-[52px] leading-tight max-w-[800px]'>
+                Products need to be understood, imagined, and engineered.
+              </p>
+              <div className='w-full flex justify-end'>
+                <div className='flex items-center justify-center w-[140px] h-[140px] bg-primary rounded-full border border-[#242525]'>
+                  <Hashtag className='w-[96px] h-[96px]' />
+                </div>
+              </div>
+            </div>
+            <motion.div
+              className='absolute inset-0 z-20 pointer-events-none'
+              style={{ backgroundColor: '#0C0D0D', opacity: overlayOpacity }}
             />
           </div>
-          <motion.div
-            className="relative z-10 px-4"
-            style={{
-              opacity: useTransform(scrollYProgress, [0.31, 0.34], [0, 1]),
-            }}
-          >
-            <p className="text-center font-champBlack text-3xl text-brand-black sm:text-4xl max-w-3xl">
-              The man who builds his idea is the man who actually has an idea.
-            
-            </p>
-          </motion.div>
 
-        </div>
-
-
-
-        <div className='flex items-center gap-x-6 self-end pb-8 text-brand-black'>
-          <motion.div
-            style={{
-              // color: useTransform(scrollYProgress, [0, 0.1111], ['#fdf9f0', '#141414'])
-            }}
-          >
-            <p className='text-xs sm:text-sm font-semibold'>Sun Tzu</p>
-            <p className='text-[10px] sm:text-xs '>The Author of the  Art<br/> of War</p>
-          </motion.div>
-          <Image 
-            src={Images.Suntzu}
-            width={48}
-            height={48}
-            alt='suntzu'
-          />
-        </div>
-        </div>
-        {/* <motion.div
-        className=''
-          transition={{
-            type: 'spring',
-            ease: 'backIn'
-          }}
-          style={{
-            y: useSpring(useTransform(scrollYProgress, [0, 0.3], [1, 400]), expressiveSpatial),
-            x: useSpring(useTransform(scrollYProgress, [0, 0.3 ], [0, 23]), expressiveSpatial),
-            rotate: useTransform(scrollYProgress, [0, 0.2, 0.3,], [0, -180, -scrollYProgress]),
-            opacity: useSpring(useTransform(scrollYProgress, [0.26, 0.28], [1, 0]), expressiveSpatial),
-            
-          }}
-        >
-          <Leaf className={' scale-90'}/>
-        </motion.div> */}
-
-        
-
-
-      </motion.div>
-
-    </motion.div>
+        </motion.div>
+      </div>
+    </div>
   )
 }
 

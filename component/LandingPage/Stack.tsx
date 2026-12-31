@@ -65,15 +65,12 @@ const Stack = () => {
           <div className='space-y-8 sm:space-y-12 lg:space-y-16 w-full'>
 
             {/* Fun Fact Header */}
-            <motion.div 
-              className=' flex flex-col items-center'
-              style={{
-                color: useTransform(scrollYProgress, [0, 0.1111], ['#fdf9f0', '#141414'])
-              }}
+            <div 
+              className=' flex flex-col items-center text-[#141414]'
             >
-              <p className='font-bold text-xs sm:text-sm'>Here's a fun fact:</p>
+              <p className='font-bold text-xs sm:text-sm'>Here&apos;s a fun fact:</p>
               <p className='text-center text-sm sm:text-base'>We are skilled and use the sharpest weapon</p>
-            </motion.div>
+            </div>
 
             {/* Quote Section */}
             <div className='flex flex-col gap-y-3'>
@@ -93,7 +90,7 @@ const Stack = () => {
                     opacity: useTransform(scrollYProgress, [0.31, 0.34], [0, 1]),
                   }}
                 >
-                  <p className="font-champBlack text-2xl sm:text-3xl lg:text-4xl text-center max-w-3xl mx-auto">
+                  <p className="font-champBlack text-[28px] sm:text-3xl lg:text-4xl text-center max-w-3xl mx-auto">
                     The sharpest weapon is nothing in the hands of the unskilled.
                   </p>
                 </motion.div>
@@ -102,13 +99,13 @@ const Stack = () => {
 
             {/* Description */}
             <motion.div 
-              className='space-y-4 text-xs sm:text-sm max-w-3xl mx-auto'
+              className='space-y-4 text-sm sm:text-sm max-w-3xl mx-auto'
               style={{
                 color: useTransform(scrollYProgress, [0, 0.1111], ['#fdf9f0', '#141414'])
               }}
             >
               <p className='text-center sm:text-left'>
-  I tailor my tech stack to each project's needs, with deep experience in React and Next.js for web, Node.js and NestJS for backend, PostgreSQL and Firebase/Firestore for databases, and React Native for mobile apps. I’m also proficient with cloud platforms like Google Cloud, building scalable APIs, and integrating real-time data solutions.
+  I tailor my tech stack to each project&apos;s needs, with deep experience in React and Next.js for web, Node.js and NestJS for backend, PostgreSQL and Firebase/Firestore for databases, and React Native for mobile apps. I’m also proficient with cloud platforms like Google Cloud, building scalable APIs, and integrating real-time data solutions.
 </p>
 <p className='text-center sm:text-left'>
   Beyond my core stack, I enjoy exploring Python and C++ for specialized tasks, experimenting with AI-powered tools, and quickly adapting to new technologies to meet project demands efficiently.
