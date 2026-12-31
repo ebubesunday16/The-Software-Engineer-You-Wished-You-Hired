@@ -58,7 +58,7 @@ function AnimatedWord({
 
 // ─── Main ──────────────────────────────────────────────────────────────────────
 const TEXT =
-  "Emmanuel Sunday is a senior computer science student with 3 years of experience building software applications across health and finance industry. These days, he's focused on AI engineering and building products that put AI to practical use."
+  "Emmanuel Sunday holds a BSc in Computer Science and has spent four years building software applications for the healthcare and fintech industries. For him, one obsession has never changed: products that hold up when real people rely on them. These days, that means putting AI to practical use."
 
 const WORDS = TEXT.split(' ')
 const TOTAL = WORDS.length
