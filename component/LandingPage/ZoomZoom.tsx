@@ -335,14 +335,14 @@ const ZoomZoom = () => {
             {/* ZOOM */}
             {isDesktop ? (
               <motion.div
-                className='absolute flex items-center justify-center w-[176px] h-[176px] bg-secondary rounded-[28px]'
+                className='absolute flex items-center justify-center w-[176px] h-[176px] bg-secondary rounded-[18px]'
                 style={{ x: zoom.x, y: zoom.y, scale: zoom.scale }}
               >
                 <Zoom width={120} height={120} />
               </motion.div>
             ) : (
               <motion.div
-                className='absolute flex items-center justify-center bg-secondary rounded-[28px]'
+                className='absolute flex items-center justify-center bg-secondary rounded-[18px]'
                 style={{ width: iconSizeStr, height: iconSizeStr, x: zoom.x, y: zoom.y, scale: zoom.scale }}
               >
                 <Zoom width={svgLarge} height={svgLarge} />
