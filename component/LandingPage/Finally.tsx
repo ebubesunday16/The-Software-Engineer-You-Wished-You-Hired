@@ -3,20 +3,6 @@ import React, { useRef, useState, useLayoutEffect } from 'react'
 import { motion, useInView, useScroll, useTransform } from 'motion/react'
 import { Hashtag, Zoom } from '@/assets/svg'
 
-// ─── Trapezium badge (same as IntroLabel) ─────────────────────────────────────
-const TrapeziumBadge = ({ children }: { children: React.ReactNode }) => (
-  <span style={{ position: 'relative', display: 'inline-block', width: 41, height: 36, flexShrink: 0 }}>
-    <svg viewBox='0 0 180 176' fill='none' xmlns='http://www.w3.org/2000/svg'
-      style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}
-      preserveAspectRatio='none'>
-      <path d='M0 18C0 8.05887 8.05887 0 18 0L130.717 0C137.844 0 144.301 4.20612 147.181 10.7261L177.804 80.0417C179.841 84.6522 179.851 89.9054 177.833 94.5239L147.159 164.708C144.294 171.264 137.819 175.5 130.666 175.5H18C8.05886 175.5 0 167.441 0 157.5V18Z' fill='#FBFFFE' />
-    </svg>
-    <span style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: '73%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      {children}
-    </span>
-  </span>
-)
-
 // ─── Right-pointing arrow chip ────────────────────────────────────────────────
 const ArrowChip = ({
   color,
@@ -46,7 +32,7 @@ const ArrowChip = ({
     </svg>
     <span
       className='relative z-10 font-sans font-bold text-brand-black whitespace-nowrap'
-      style={{ fontSize: 'clamp(14px, 1.6vw, 24px)', paddingLeft: '18%', paddingRight: '22%' }}
+      style={{ fontSize: 'clamp(14px, 1.6vw, 24px)', paddingLeft: '18%', paddingRight: '22%', fontWeight: 800 }}
     >
       {children}
     </span>
@@ -73,9 +59,9 @@ const Finally = () => {
   const [frontPos, setFrontPos] = useState({ top: 0, left: 0 })
   const [theLeft,  setTheLeft]  = useState(0)
 
-  const sz      = 'clamp(56px, 6vw, 88px)'
-  const chipH   = 'clamp(42px, 4.8vw, 67px)'
-  const chipW   = 'clamp(140px, 15vw, 226px)'
+  const sz      = 'clamp(36px, 6vw, 88px)'
+  const chipH   = 'clamp(28px, 4.8vw, 67px)'
+  const chipW   = 'clamp(90px, 15vw, 226px)'
 
   useLayoutEffect(() => {
     const measure = () => {
@@ -85,7 +71,7 @@ const Finally = () => {
       const product = productRef.current.getBoundingClientRect()
       const the     = theRef.current.getBoundingClientRect()
 
-      const stickerPx = Math.min(88, window.innerWidth * 0.06)
+      const stickerPx = Math.min(88, Math.max(36, window.innerWidth * 0.06))
 
       setHashPos({
         left: human.left - base.left,
@@ -119,21 +105,6 @@ const Finally = () => {
           y: useTransform(scrollYProgress, [0, 0.134, 0.3, 0.4], [0, -100, -40, 0]),
         }}
       >
-        {/* ── Section label (badge 6, non-sticky) ───────────────────────── */}
-        <motion.div
-          className='flex flex-row items-center gap-[15px]'
-          initial={{ opacity: 0, y: 10 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.4, delay: 0.05 }}
-        >
-          <TrapeziumBadge>
-            <span style={{ fontWeight: 700, fontSize: 14, color: '#0C0D0D' }}>6</span>
-          </TrapeziumBadge>
-          <div className='inline-flex items-center font-semibold text-xs text-[#FBFFFE] py-1.5 px-2.5 rounded-[12px] whitespace-nowrap' style={{ outline: '1px solid #FBFFFE' }}>
-            Finally
-          </div>
-        </motion.div>
-
         {/* ── Headline composition ───────────────────────────────────────── */}
         <div ref={containerRef} className='relative w-full'>
 
@@ -156,7 +127,7 @@ const Finally = () => {
               width: sz,
               height: sz,
               backgroundColor: '#0496FF',
-              top:  hashPos.top,
+              top:  typeof window !== 'undefined' && window.innerWidth < 1024 ? hashPos.top - 16 : hashPos.top,
               left: hashPos.left,
               zIndex: 1,
             }}
@@ -169,7 +140,7 @@ const Finally = () => {
 
           {/* Zoom — above text, near right edge of "human" */}
           <motion.div
-            className='absolute flex items-center justify-center rounded-[14px] pointer-events-none'
+            className='absolute flex items-center justify-center rounded-[8px] pointer-events-none'
             style={{
               width: sz,
               height: sz,
@@ -185,14 +156,14 @@ const Finally = () => {
             <Zoom style={{ width: '90%', height: '90%' }} />
           </motion.div>
 
-          {/* Frontend chip — overlapping "product", slightly above */}
+          {/* Product chip — yellow, overlapping headline, all screens */}
           <motion.div
             className='absolute pointer-events-none'
             style={{
               height: chipH,
               width:  chipW,
               top:  frontPos.top,
-              left: frontPos.left,
+              left: typeof window !== 'undefined' && window.innerWidth < 1024 ? frontPos.left - window.innerWidth * 0.2 : frontPos.left,
               zIndex: 20,
             }}
             initial={{ opacity: 0, scale: 0.85 }}
@@ -204,10 +175,10 @@ const Finally = () => {
         </div>
 
         {/* ── Backend (absolute left:0) + Product (below "product" word), same row height */}
-        <div className='w-full relative flex items-center -mt-10' style={{ height: chipH }}>
+        <div className='w-full relative flex items-center -mt-4 sm:-mt-8 lg:-mt-10' style={{ height: chipH }}>
           <motion.div
             className='absolute'
-            style={{ height: chipH, width: chipW, left: theLeft }}
+            style={{ height: chipH, width: chipW, left: typeof window !== 'undefined' && window.innerWidth < 1024 ? theLeft + window.innerWidth * 0.35 : theLeft }}
             initial={{ opacity: 0, x: -20 }}
             animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.5, delay: 0.7 }}
@@ -215,9 +186,10 @@ const Finally = () => {
             <ArrowChip color='#73A580' className='w-full h-full'>Backend</ArrowChip>
           </motion.div>
 
+          {/* Blue Frontend — desktop only, in the row */}
           <motion.div
-            className='absolute'
-            style={{ height: chipH, width: chipW, left: frontPos.left - 80 }}
+            className='absolute hidden lg:block'
+            style={{ height: chipH, width: chipW, left: Math.max(0, frontPos.left - (typeof window !== 'undefined' ? window.innerWidth * 0.08 : 80)) }}
             initial={{ opacity: 0, x: 20 }}
             animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.5, delay: 0.8 }}

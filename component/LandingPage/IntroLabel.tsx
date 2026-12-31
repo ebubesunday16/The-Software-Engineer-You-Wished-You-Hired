@@ -33,10 +33,12 @@ interface IntroLabelProps {
   sections: Section[]
   /** Badge number to start counting from. Defaults to 1. */
   startCount?: number
+  /** Hide the sticky label on lg+ screens */
+  hideOnDesktop?: boolean
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
-export default function IntroLabel({ children, sections, startCount = 1 }: IntroLabelProps) {
+export default function IntroLabel({ children, sections, startCount = 1, hideOnDesktop = false }: IntroLabelProps) {
   const wrapperRef = useRef<HTMLDivElement>(null)
 
   const { scrollYProgress } = useScroll({
@@ -91,7 +93,7 @@ export default function IntroLabel({ children, sections, startCount = 1 }: Intro
 
       {/* ── Sticky label ──────────────────────────────────────────────────── */}
       <motion.div
-        className='sticky z-40 pointer-events-none py-5'
+        className={`sticky z-40 pointer-events-none py-5 ${hideOnDesktop ? 'lg:hidden' : ''}`}
         style={{
           top: 0,
           opacity: labelOpacity,
