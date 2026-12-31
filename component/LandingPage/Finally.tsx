@@ -98,7 +98,7 @@ const Finally = () => {
       <motion.div
         ref={pageRef}
         id='finally'
-        className='relative bg-brand-black overflow-hidden min-h-dvh lg:min-h-0 flex flex-col items-center justify-center gap-6 px-4 pt-20 pb-10 lg:pt-16 lg:pb-8'
+        className='relative bg-brand-black overflow-hidden min-h-screen flex flex-col items-center justify-center gap-6 px-4 pt-20 pb-10 lg:pt-16 lg:pb-8'
         style={{
           borderTopLeftRadius:  useTransform(scrollYProgress, [0, 0.067, 0.134, 0.2, 0.4], [72, 16, 16, 10.66, 0]),
           borderTopRightRadius: useTransform(scrollYProgress, [0, 0.067, 0.134, 0.2, 0.4], [72, 16, 16, 10.66, 0]),
@@ -111,7 +111,7 @@ const Finally = () => {
           {/* Headline text — unbroken, centered, text never touched */}
           <motion.p
             className='font-champBlack text-brand-white text-center w-full relative'
-            style={{ fontSize: 'clamp(32px, 7.2vw, 88px)', lineHeight: 1.2, zIndex: 10 }}
+            style={{ fontSize: 'clamp(32px, 5.5vw, 72px)', lineHeight: 1.2, zIndex: 10 }}
             initial={{ opacity: 0, y: 16 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.5, delay: 0.1 }}
@@ -200,7 +200,7 @@ const Finally = () => {
 
         {/* ── Subtext ────────────────────────────────────────────────────── */}
         <motion.p
-          className='font-sans text-[#FDF9F0] text-center text-sm sm:text-base lg:text-xl max-w-[462px] leading-relaxed'
+          className='font-sans text-[#FDF9F0] text-center text-sm sm:text-base max-w-[462px] leading-relaxed'
           initial={{ opacity: 0, y: 10 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6, delay: 0.9 }}
