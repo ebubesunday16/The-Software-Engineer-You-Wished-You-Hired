@@ -20,27 +20,27 @@ import { useRouter } from 'next/navigation'
 const S = {
   START_Y:             152,
   CLIMB_TO_Y:         -152,
-  CLIMB_START_BASE:    0.03,
-  CLIMB_STAGGER:       0.04,
-  CLIMB_DURATION:      0.12,
-  HEADLINE_FADE_START: 0.05,
-  HEADLINE_FADE_END:   0.22,
-  CLUSTER_IN_START:    0.24,
-  CLUSTER_IN_END:      0.40,
+  CLIMB_START_BASE:    0.01,
+  CLIMB_STAGGER:       0.02,
+  CLIMB_DURATION:      0.03,
+  HEADLINE_FADE_START: 0.03,
+  HEADLINE_FADE_END:   0.12,
+  CLUSTER_IN_START:    0.14,
+  CLUSTER_IN_END:      0.24,
   CLUSTER_SCALE:       0.40,
   CLUSTER_X: [-160, -80, 0, 80, 160] as const,
-  DWELL_END:           0.54,
-  FINAL_START:         0.54,
-  FINAL_END:           0.68,
+  DWELL_END:           0.32,
+  FINAL_START:         0.32,
+  FINAL_END:           0.44,
   FINAL_SCALE:         0.52,
-  TEXT_ROW_1:          0.70,
-  TEXT_ROW_2:          0.74,
-  TEXT_ROW_3:          0.78,
-  TEXT_ROW_4:          0.82,
-  TEXT_DUR:            0.06,
-  CTA_IN:              0.88,
-  CTA_OUT:             0.93,
-  SPEAKER_FADE_END:    0.62,
+  TEXT_ROW_1:          0.46,
+  TEXT_ROW_2:          0.50,
+  TEXT_ROW_3:          0.54,
+  TEXT_ROW_4:          0.58,
+  TEXT_DUR:            0.04,
+  CTA_IN:              0.62,
+  CTA_OUT:             0.66,
+  SPEAKER_FADE_END:    0.46,
 }
 
 // ── Mobile layout (only used when width < 768) ───────────────────────────────
@@ -90,7 +90,7 @@ const getMobileLayout = (stageWidth: number): MobileLayout => {
   }
 }
 
-const snap  = { stiffness: 340, damping: 28, mass: 0.8 }
+const snap  = { stiffness: 500, damping: 32, mass: 0.6 }
 const trail = { stiffness: 220, damping: 25, mass: 1.0 }
 const lazy  = { stiffness: 155, damping: 23, mass: 1.2 }
 const crawl = { stiffness: 105, damping: 21, mass: 1.5 }
@@ -290,7 +290,7 @@ const ZoomZoom = () => {
   const svgGhost    = isDesktop ? 110 : Math.round(110 * ratio)
 
   return (
-    <motion.div className='h-[650vh] flex flex-col' ref={pageRef}>
+    <motion.div className='h-[250vh] flex flex-col' ref={pageRef}>
       <div className='h-screen sticky top-0 flex flex-col pt-5 px-4 pb-5'>
 
         <Header className='' />
