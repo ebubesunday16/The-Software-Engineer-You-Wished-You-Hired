@@ -300,11 +300,11 @@ const ZoomZoom = () => {
           {/* ── STATE 1 — centered group ── */}
           <div className='absolute inset-0 flex flex-col items-center justify-center gap-y-16 pointer-events-none'>
             <motion.p
-              className='font-champBlack text-brand-white text-[32px] sm:text-[48px] lg:text-[72px] leading-[1.15] max-w-[900px] text-center select-none z-10 px-4'
+              className='font-champBlack text-brand-white text-[30px] sm:text-[64px] lg:text-[72px] leading-[1.15] max-w-[900px] text-center select-none z-10 px-4'
               style={{ opacity: headlineOpacity }}
             >
               The product Engineer<br />
-              you <span className='text-[#8c8c8c]'>wish</span> you hired
+              you <span>wish</span> you hired
             </motion.p>
             <div style={{ width: iconSizeStr, height: iconSizeStr }} className='opacity-0' aria-hidden />
           </div>
@@ -424,7 +424,7 @@ const ZoomZoom = () => {
         <motion.div className='self-center' style={{ opacity: ctaOpacity, y: ctaY }}>
           <button
             onClick={() => router.push('#finally')}
-            className='bg-[#ffdea1] rounded-full px-10 py-3 font-bold text-brand-black text-sm'
+            className='bg-[#2AA6FF] rounded-full px-10 py-3 font-bold text-brand-black text-sm'
           >
             Let&apos;s get your product live!
           </button>
