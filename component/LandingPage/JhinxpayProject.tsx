@@ -73,7 +73,7 @@ const JhinxpayProject = (): React.ReactElement => {
 
       {/* Sticky title */}
       <div className='font-champBlack text-2xl sm:text-3xl lg:text-4xl sticky top-0 py-5 bg-brand-black z-10 px-4 flex justify-between items-center'>
-        <p className='hidden sm:block'>JhinxPay</p>
+        <p className='block'>JhinxPay</p>
         <span className='text-sm font-sans font-normal text-brand-white/40 ml-auto hidden sm:block'>Private — NDA</span>
         <span className='text-sm font-sans font-normal text-brand-white/40 ml-auto sm:hidden'>Private</span>
       </div>

@@ -74,7 +74,7 @@ const IdeliverProject = (): React.ReactElement => {
 
       {/* Sticky title */}
       <div className='font-champBlack text-2xl sm:text-3xl lg:text-4xl sticky top-0 py-5 bg-brand-black z-10 px-4 flex justify-between items-center'>
-        <p className='hidden sm:block'>iDeliver</p>
+        <p className='block'>iDeliver</p>
         <a href='https://ideliverdrugs.com' target='_blank' rel='noopener noreferrer' className='cursor-pointer ml-auto'>
           <Link />
         </a>
