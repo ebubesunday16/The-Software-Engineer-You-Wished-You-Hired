@@ -1,89 +1,116 @@
+'use client'
 import { Images } from '@/assets/png'
 import { Hamburger, X } from '@/assets/svg'
 import Image from 'next/image'
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+
+const MenuItems = [
+  { label: 'About Me',          href: '#introduction' },
+  { label: 'Featured Projects', href: '#featured' },
+  { label: 'Stack',             href: '#stack' },
+  { label: 'Contact',           href: '#finally' },
+]
 
 const Header = ({ className }: { className: string }) => {
-  const [openMenu, setOpenMenu] = useState(false)
+  const [openMenu, setOpenMenu]   = useState(false)
   const [activeItem, setActiveItem] = useState('About Me')
+  const headerRef = useRef<HTMLDivElement>(null)
 
-  const MenuItems = [
-    { label: 'About Me', href: '#introduction' },
-    { label: 'Featured Projects', href: '#featured' },
-    { label: 'Stack', href: '#stack' },
-    { label: 'Contact', href: '#finally' },
-  ]
-
-  // Toggle menu open/close
   const handleMenuToggle = () => {
     setOpenMenu(prev => {
-      const newState = !prev
-      if (newState) setActiveItem('About Me')
-      return newState
+      if (!prev) setActiveItem('About Me')
+      return !prev
     })
   }
 
-  // Handle item click (activate + close)
   const handleItemClick = (label: string) => {
     setActiveItem(label)
     setOpenMenu(false)
   }
 
   return (
-    <>
-      {/* Header Bar */}
+    /* Wrapper — relative so the expanding overlay is positioned against it */
+    <div className={`relative self-center z-50 ${className}`}>
+
+      {/* ── Header pill ── */}
       <div
-        className={`bg-[#232323] border border-[#524c4c] flex items-center justify-center self-center px-4 py-1.5 space-x-3 rounded-[12px] relative z-50 ${className}`}
+        ref={headerRef}
+        className='bg-[#181919] border border-[#303131] flex items-center justify-center px-4 py-1.5 space-x-3 rounded-[12px]'
       >
         <Image src={Images.Logo} width={35} height={35} alt='Logo' />
-        <button onClick={handleMenuToggle} className='cursor-pointer'>
+        <button onClick={handleMenuToggle} className='cursor-pointer' aria-label='Toggle menu'>
           <Hamburger />
         </button>
       </div>
 
-      {/* Menu Overlay */}
-      {openMenu && (
-        <>
-          {/* Dim Background */}
-          <div
-            className='fixed inset-0 bg-black/60 backdrop-blur-sm z-40 transition-opacity duration-300 h-full'
-            onClick={() => setOpenMenu(false)} // close when clicking background
-          />
+      {/* ── Expanding overlay — grows from the pill outward ── */}
+      <AnimatePresence>
+        {openMenu && (
+          <>
+            {/* Dim scrim */}
+            <motion.div
+              className='fixed inset-0 bg-black/50 backdrop-blur-sm z-40'
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              onClick={() => setOpenMenu(false)}
+            />
 
-          {/* Menu Container */}
-          <div className='absolute bottom-8 right-8 left-8 z-50 text-center mx-auto'>
-            {/* Cancel Button */}
-            <div className='flex relative'>
-              <button
-                onClick={handleMenuToggle}
-                className='cursor-pointer absolute -top-10 right-0 left-0 mx-auto rounded-full w-7 h-7 min-w-7 min-h-7 max-h-7 max-w-7 font-bold bg-[#17BEBB] flex items-center justify-center shadow-md'
-              >
-                <X className='w-4 h-4 text-white' />
-              </button>
-            </div>
+            {/* Panel — anchored to the top of the header pill, expands downward */}
+            <motion.div
+              className='absolute top-0 left-1/2 z-50 origin-top overflow-hidden
+                         bg-[#181919] border border-[#303131] rounded-[16px] shadow-2xl'
+              style={{ translateX: '-50%' }}
+              initial={{ scaleX: 1, scaleY: 0, opacity: 0.6 }}
+              animate={{ scaleX: 1, scaleY: 1, opacity: 1 }}
+              exit={{ scaleX: 1, scaleY: 0, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 380, damping: 30, mass: 0.8 }}
+            >
+              {/* Inner content — fixed width so it doesn't jitter during scale */}
+              <div className='w-[260px] px-3 pt-3 pb-4'>
 
-            {/* Menu Box */}
-            <div className='bg-[#141414] border border-[#313131] rounded-[16px] px-2 py-3 shadow-lg space-y-2'>
-              {MenuItems.map(menu => (
-                <a
-                  key={menu.href}
-                  href={menu.href}
-                  onClick={() => handleItemClick(menu.label)}
-                  className={`block font-semibold text-sm px-4 py-3 rounded-[10px] transition-all duration-200
-                    ${
-                      activeItem === menu.label
-                        ? 'bg-[#F3C7DE] text-[#141414]'
-                        : 'text-brand-white hover:bg-[#F3C7DE] hover:text-[#141414]'
-                    }`}
-                >
-                  {menu.label}
-                </a>
-              ))}
-            </div>
-          </div>
-        </>
-      )}
-    </>
+                {/* Close button row */}
+                <div className='flex justify-end mb-2'>
+                  <button
+                    onClick={handleMenuToggle}
+                    className='cursor-pointer rounded-full w-7 h-7 bg-[#17BEBB] flex items-center justify-center'
+                    aria-label='Close menu'
+                  >
+                    <X className='w-4 h-4 text-white' />
+                  </button>
+                </div>
+
+                {/* Menu items */}
+                <div className='flex flex-col gap-1.5'>
+                  {MenuItems.map((menu, i) => (
+                    <motion.a
+                      key={menu.href}
+                      href={menu.href}
+                      onClick={() => handleItemClick(menu.label)}
+                      initial={{ opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ delay: 0.08 + i * 0.045, duration: 0.2 }}
+                      className={`block font-semibold text-sm px-4 py-3 rounded-[10px] transition-colors duration-150
+                        ${activeItem === menu.label
+                          ? 'bg-[#F3C7DE] text-[#141414]'
+                          : 'text-brand-white hover:bg-[#F3C7DE] hover:text-[#141414]'
+                        }`}
+                    >
+                      {menu.label}
+                    </motion.a>
+                  ))}
+                </div>
+
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
+    </div>
   )
 }
 

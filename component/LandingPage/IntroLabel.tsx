@@ -93,7 +93,9 @@ export default function IntroLabel({ children, sections, startCount = 1, hideOnD
 
       {/* ── Sticky label ──────────────────────────────────────────────────── */}
       <motion.div
-        className={`sticky z-40 pointer-events-none py-5 ${hideOnDesktop ? 'lg:hidden' : ''}`}
+        className={hideOnDesktop
+          ? 'sticky z-40 pointer-events-none py-5 flex justify-center items-center lg:hidden'
+          : 'sticky z-40 pointer-events-none py-5 flex justify-center items-center'}
         style={{
           top: 0,
           opacity: labelOpacity,
@@ -102,9 +104,6 @@ export default function IntroLabel({ children, sections, startCount = 1, hideOnD
           left: 0,
           width: '100vw',
           marginLeft: 'calc(-50vw + 50%)',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
         }}
       >
         <div className='flex flex-row items-center gap-[15px]'>
