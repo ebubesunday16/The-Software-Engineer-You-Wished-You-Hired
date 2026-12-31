@@ -13,7 +13,6 @@ const MenuItems = [
 ]
 
 const spring     = { type: 'spring' as const, stiffness: 420, damping: 34, mass: 0.7 }
-// Plain tween on close — no overshoot, no jitter
 const closeTween = { type: 'tween' as const, duration: 0.2, ease: [0.4, 0, 0.2, 1] as [number,number,number,number] }
 
 const HamburgerIcon = () => (
@@ -43,22 +42,26 @@ const Header = ({ className }: { className: string }) => {
   }
 
   return (
-    <div className={`absolute top-0 left-1/2 -translate-x-1/2 z-50 ${className}`}>
-
-      {/* ── Pill — always mounted, icon swaps instantly via open ── */}
-      <div className='bg-[#181919] border border-[#303131] flex items-center justify-center px-4 py-1.5 gap-3 rounded-[12px]'>
-        <Image src={Images.Logo} width={35} height={35} alt='Logo' />
-        <button onClick={() => setOpen(o => !o)} className='cursor-pointer' aria-label='Toggle menu'>
-          {open ? <CloseIcon /> : <HamburgerIcon />}
-        </button>
+    <>
+      {/* Wrapper only positions the pill — no z-index so no stacking context */}
+      <div className={`absolute top-0 left-1/2 -translate-x-1/2 ${className}`}>
+        {/* ── Pill ── */}
+        <div className='relative bg-[#181919] border border-[#303131] flex items-center justify-center px-4 py-1.5 gap-3 rounded-[12px]' style={{ zIndex: 10000 }}>
+          <Image src={Images.Logo} width={35} height={35} alt='Logo' />
+          <button onClick={() => setOpen(o => !o)} className='cursor-pointer' aria-label='Toggle menu'>
+            {open ? <CloseIcon /> : <HamburgerIcon />}
+          </button>
+        </div>
       </div>
 
-      {/* ── Overlay card ── */}
+      {/* Scrim + card rendered as siblings to the wrapper — no stacking context trap */}
       <AnimatePresence>
         {open && (
           <>
+            {/* Scrim */}
             <motion.div
-              className='fixed inset-0 z-40'
+              className='fixed inset-0 backdrop-blur-sm bg-black/30'
+              style={{ zIndex: 9998 }}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -66,14 +69,14 @@ const Header = ({ className }: { className: string }) => {
               onClick={closeMenu}
             />
 
+            {/* Card — same absolute position as the pill wrapper */}
             <motion.div
-              className='absolute top-0 left-1/2 z-50 bg-[#181919] border border-[#303131] rounded-[12px] overflow-hidden'
-              style={{ translateX: '-50%', originY: 0 }}
+              className='absolute top-0 left-1/2 bg-[#181919] border border-[#303131] rounded-[12px] overflow-hidden'
+              style={{ translateX: '-50%', originY: 0, zIndex: 9999 }}
               initial={{ width: 109, height: 48 }}
               animate={{ width: 240, height: 'auto', transition: spring }}
               exit={{ width: 109, height: 48, transition: closeTween }}
             >
-              {/* Top row — logo + close button */}
               <div className='flex items-center justify-between px-4 py-1.5'>
                 <Image src={Images.Logo} width={35} height={35} alt='Logo' />
                 <button onClick={closeMenu} className='cursor-pointer' aria-label='Close menu'>
@@ -113,7 +116,7 @@ const Header = ({ className }: { className: string }) => {
           </>
         )}
       </AnimatePresence>
-    </div>
+    </>
   )
 }
 
