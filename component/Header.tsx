@@ -94,22 +94,25 @@ const Header = ({ className }: { className: string }) => {
                 transition={{ duration: 0.15, delay: 0.12 }}
               >
                 {MenuItems.map((item, i) => (
-                  <motion.a
+                  <motion.div
                     key={item.href}
-                    href={item.href}
-                    onClick={() => handleItemClick(item.label)}
                     initial={{ opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
                     transition={{ delay: 0.08 + i * 0.04, duration: 0.14 }}
-                    className={`block font-semibold text-sm px-4 py-2.5 rounded-[8px] transition-colors duration-150 whitespace-nowrap
-                      ${activeItem === item.label
-                        ? 'bg-[#2AA6FF] text-[#0C0D0D]'
-                        : 'text-brand-white hover:bg-[#2AA6FF]/15 hover:text-[#2AA6FF]'
-                      }`}
                   >
-                    {item.label}
-                  </motion.a>
+                    <a
+                      href={item.href}
+                      onClick={() => handleItemClick(item.label)}
+                      className={`block font-semibold text-sm px-4 py-2.5 rounded-[8px] transition-colors duration-150 whitespace-nowrap
+                        ${activeItem === item.label
+                          ? 'bg-[#2AA6FF] text-[#0C0D0D]'
+                          : 'text-brand-white hover:bg-brand-white hover:text-primary'
+                        }`}
+                    >
+                      {item.label}
+                    </a>
+                  </motion.div>
                 ))}
               </motion.div>
             </motion.div>
