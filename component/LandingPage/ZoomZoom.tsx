@@ -97,7 +97,7 @@ const getMobileLayout = (stageWidth: number): MobileLayout => {
 // it back on "product". The slot reserves the widest word's width so the
 // centered headline never shifts horizontally.
 const CYCLE_WORDS = ['product', 'backend', 'software'] as const
-const IDLE_DELAY_MS  = 2000  // quiet time before the cycle starts
+const IDLE_DELAY_MS  = 1000  // quiet time before the cycle starts
 const WORD_DWELL_MS  = 2200  // how long each word holds before swapping
 
 const snap  = { stiffness: 500, damping: 32, mass: 0.6 }
