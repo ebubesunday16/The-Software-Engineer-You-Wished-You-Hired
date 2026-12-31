@@ -98,7 +98,7 @@ const Finally = () => {
       <motion.div
         ref={pageRef}
         id='finally'
-        className='relative bg-brand-black overflow-hidden min-h-screen flex flex-col items-center justify-center gap-6 px-4 py-20'
+        className='relative bg-brand-black overflow-hidden min-h-dvh lg:min-h-0 flex flex-col items-center justify-center gap-6 px-4 pt-20 pb-10 lg:pt-16 lg:pb-8'
         style={{
           borderTopLeftRadius:  useTransform(scrollYProgress, [0, 0.067, 0.134, 0.2, 0.4], [72, 16, 16, 10.66, 0]),
           borderTopRightRadius: useTransform(scrollYProgress, [0, 0.067, 0.134, 0.2, 0.4], [72, 16, 16, 10.66, 0]),
